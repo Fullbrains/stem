@@ -81,6 +81,7 @@ export { default as STooltip } from './components/STooltip.vue'
 
 // Types
 export type { SSearchFilterOption, SSearchFilterGroup } from './components/SSearchFilter.vue'
+export type { SearchTintColor } from './theme/search-tint'
 export type { HintColor, HintSize } from './components/SHint.vue'
 
 // Composables

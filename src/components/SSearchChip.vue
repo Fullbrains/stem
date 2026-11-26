@@ -3,6 +3,7 @@ import {computed, inject} from 'vue'
 import {SEARCH_BAR_COMPACT, SEARCH_BAR_PANEL} from '../composables/searchBarContext'
 import {stemScaleDefaults, type StemScaleProps, type StemSize, type StemSizeValue} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {searchTintOf, type SearchTintColor} from '../theme/search-tint'
 
 /**
  * A filter chip: SButton soft, pill, with a caret. On the Stem scale: `size`
@@ -15,6 +16,8 @@ const props = withDefaults(defineProps<StemScaleProps & {
   leadingIcon?: string
   trailingIcon?: string
   active?: boolean
+  /** A soft ground in this colour, as Nuxt UI's soft button; neutral (the grey soft) by default. */
+  color?: SearchTintColor
   label?: string
   /** Drawn before the label, which then shows only while everything is selected; the label stays as the accessible name. */
   labelIcon?: string
@@ -47,6 +50,8 @@ const scale = useStemScale(props, {
   get spaceY() { return inBar ? (sized.value.size === 'xs' ? '-1' : '-2') : undefined },
 })
 
+const tint = computed(() => searchTintOf(props.color))
+
 const coversAll = computed(() => !!props.selectedValues && props.selectedValues.length === props.count)
 
 const displayValue = computed(() => {
@@ -74,9 +79,7 @@ const displayValue = computed(() => {
       :roundness="scale.roundness"
       class="select-none"
       :aria-label="labelIcon && label && displayValue !== null ? `${label}: ${displayValue}` : undefined"
-      :class="[
-        active ? 'bg-iron-400/30!' : '',
-      ]"
+      :class="tint ? (active ? tint.open : tint.rest) : (active ? 'bg-iron-400/30!' : '')"
   >
     <!-- Label and value a word space apart (0.25em); the label icon the
          scale's gap from the text, as a button's icon. -->
@@ -84,9 +87,10 @@ const displayValue = computed(() => {
       <UIcon
           v-if="labelIcon"
           :name="labelIcon"
-          class="size-(--s-icon-size) shrink-0 text-(--ui-text-toned) me-[calc(var(--s-gap)-0.25em)]"
+          class="size-(--s-icon-size) shrink-0 me-[calc(var(--s-gap)-0.25em)]"
+          :class="tint ? '' : 'text-(--ui-text-toned)'"
       />
-      <span v-if="!labelIcon || coversAll" class="text-(--ui-text-toned) shrink-0 font-normal">{{ label }}</span>
+      <span v-if="!labelIcon || coversAll" class="shrink-0 font-normal" :class="tint ? '' : 'text-(--ui-text-toned)'">{{ label }}</span>
       <span class="font-semibold truncate">{{ displayValue }}</span>
     </span>
     <slot v-else/>

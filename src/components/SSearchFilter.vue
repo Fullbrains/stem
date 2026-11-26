@@ -3,6 +3,7 @@ import {stemScaleClasses, type StemScaleProps, type StemSize, type StemSizeValue
 import {useStemScale} from '../composables/useStemScale'
 import {computed, inject, ref, useSlots} from 'vue'
 import {SEARCH_BAR_PANEL} from '../composables/searchBarContext'
+import {searchTintOf, type SearchTintColor} from '../theme/search-tint'
 
 defineOptions({inheritAttrs: false})
 
@@ -53,6 +54,8 @@ const props = withDefaults(defineProps<StemScaleProps & {
   alignEnd?: boolean
   /** Accessible name of the reset (X) button shown on a partial selection. */
   resetLabel?: string
+  /** The chip and the reset in this colour while they filter (a partial selection); neutral, the grey of a chip at rest, by default. */
+  activeColor?: SearchTintColor
   /** Chip text for a multi-selection past the threshold; `%` is replaced by the count. */
   selectedTemplate?: string
 }>(), {
@@ -68,6 +71,7 @@ const props = withDefaults(defineProps<StemScaleProps & {
   threshold: 3,
   contentClass: 'min-w-48',
   resetLabel: 'Reset',
+  activeColor: 'neutral',
 })
 
 // The scale props, inherited from a parent when not given (sm and a pill
@@ -93,6 +97,8 @@ const totalOptions = computed(() => props.options.length + (props.nullable ? 1 :
 const coversAll = (size: number) => size === 0 || (totalOptions.value > 1 && size >= totalOptions.value)
 const isAllSelected = computed(() => props.multiple && coversAll(props.modelValue.size))
 const showReset = computed(() => props.multiple && !isAllSelected.value)
+// Filtering is a partial selection, the state the reset shows in.
+const tint = computed(() => showReset.value ? searchTintOf(props.activeColor) : null)
 // The chip slot draws a selection; with everything selected there is none,
 // so the chip reads like any other: icon, label and the "all" text.
 const drawsSelection = computed(() => !!slots.chip && !isAllSelected.value)
@@ -334,6 +340,7 @@ const items = computed(() => {
         <SSearchChip
             v-bind="scale"
             :active="open"
+            :color="showReset ? activeColor : undefined"
             :label="drawsSelection ? undefined : label"
             :label-icon="chipIcon"
             :all-label="allLabel"
@@ -424,6 +431,7 @@ const items = computed(() => {
       >
         <button
             class="grow w-[calc(var(--s-icon-size)*0.75+1.5*var(--s-px)+var(--s-pill-x,0px))] flex items-center justify-center ps-[calc(var(--s-px)/2)] pe-[calc(var(--s-px)+var(--s-pill-x,0px))] bg-iron-400/20 cursor-pointer hover:bg-iron-400/30 transition duration-150"
+            :class="tint?.rest"
             :tabindex="showReset ? 0 : -1"
             :aria-label="resetLabel"
             @click.stop.prevent="selectAll()"

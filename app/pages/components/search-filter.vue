@@ -52,6 +52,7 @@ const filterControls: ShowcaseControl[] = [
     {label: '1', value: 1}, {label: '2', value: 2}, {label: '3', value: 3}, {label: '5', value: 5},
   ]},
   {group: 'Comportamento', key: 'alignEnd', label: 'align-end', type: 'boolean'},
+  {group: 'Comportamento', key: 'activeColor', label: 'active-color', type: 'select', default: 'neutral', options: ['neutral', 'primary', 'secondary', 'info', 'success', 'warning', 'error']},
 
   {group: 'Testi', key: 'label', type: 'text', initial: 'Stato'},
   {group: 'Testi', key: 'icon', type: 'select', options: [

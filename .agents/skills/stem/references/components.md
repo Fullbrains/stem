@@ -684,6 +684,7 @@ A filter chip: `SButton` soft, pill, with a caret.
 | `leadingIcon` | `string` | — | The button's leading icon |
 | `trailingIcon` | `string` | — | Declared; the chip always draws its caret |
 | `active` | `boolean` | — | A darker ground (the menu is open) |
+| `color` | `SearchTintColor` | — | A soft ground in `primary`, `secondary`, `success`, `info`, `warning` or `error`, its text at AA (see `activeColor`); neutral or none is the grey soft |
 | `label` | `string` | — | |
 | `labelIcon` | `string` | — | Drawn before the label, which then shows only while everything is selected; label and value become the `aria-label` |
 | `selectedValues` | `string[]` | — | |
@@ -728,12 +729,13 @@ A dropdown filter: a chip, a menu of options and a reset button.
 | `alignEnd` | `boolean` | — | The menu aligned to the pill's end (inline in a bar only) |
 | `resetLabel` | `string` | `'Reset'` | The reset button's accessible name |
 | `selectedTemplate` | `string` | — (the chip's) | |
+| `activeColor` | `SearchTintColor` | `'neutral'` | Chip and reset in this colour while filtering (a partial selection): a /10 ground (/15 on hover and open), the text in the 700 shade (800 for warning) in light mode and the 400 in dark, so it reads at WCAG AA. Neutral is the resting grey |
 
 **Models:** `v-model` (`Set<string>`), `v-model:open` (`boolean`). **Emits:** `update:modelValue: [value: Set<string>]`.
 
 **Slots:** `chip` (params `{values: string[]}`; replaces label and values while something is filtered), `item` (params `{option, checked}`; a whole row), `leading` (params `{option}`; the row's icon).
 
-**Types:** `SSearchFilterOption`, `SSearchFilterGroup` (exported).
+**Types:** `SSearchFilterOption`, `SSearchFilterGroup`, `SearchTintColor` (exported).
 
 - Multiple: selecting every option resets to the empty set, unless there is only one option. A group header toggles its whole group.
 - The reset (X) shows on a partial multiple selection and animates its width; the menu is anchored to the whole pill, so it does not move.
