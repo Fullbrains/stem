@@ -469,7 +469,7 @@ Multi-select dropdown filter with chip trigger, optional groups, nullable option
 />
 ```
 
-**Props:** `modelValue` (Set\<string\>, v-model), `options` (SSearchFilterOption[]), `label`, `icon` (drawn before the label, which shows only while everything is selected and otherwise in a tooltip; one selected option shows its own icon), `allLabel`, `groups` (SSearchFilterGroup[]), `nullable`, `nullLabel`, `nullValue`, `nullIcon`, `nullIconClass`, `counts` (Record\<string, number\>), `chipClass`, `threshold`, `contentClass`, `alignEnd` (boolean — align dropdown to end)
+**Props:** `modelValue` (Set\<string\>, v-model), `options` (SSearchFilterOption[]), `label`, `icon` (drawn before the label, which shows only while everything is selected and otherwise in a tooltip; one selected option shows its own icon), `allLabel`, `groups` (SSearchFilterGroup[]), `nullable`, `nullLabel`, `nullValue`, `nullIcon`, `nullIconClass`, `counts` (Record\<string, number\>), `chipClass`, `threshold`, `contentClass`, `alignEnd` (boolean — align dropdown to end), `activeColor` (1.1.0: `primary`, `secondary`, `success`, `info`, `warning`, `error` or `neutral`, the default — the colour of chip and reset while the filter filters, a soft ground with text at AA; SSearchChip takes the same as `color`)
 
 **v-model:open** — controls dropdown open state
 
