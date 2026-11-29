@@ -14,13 +14,16 @@ const props = withDefaults(defineProps<StemScaleProps & {
   label?: string
   /** How to start: the line under the title. */
   description?: string
-  icon?: string
+  /** Another glyph than the empty box; `false` for none (the spinner still shows while loading). */
+  icon?: string | false
   loading?: boolean
   stroke?: number
   orientation?: Orientation
   size?: Size
 }>(), {
   ...stemScaleDefaults,
+  // Given, so Vue's boolean casting does not turn a missing icon into false.
+  icon: undefined,
   // The spinner's stroke while loading: 1 in both orientations.
   stroke: 1,
   orientation: 'vertical',
@@ -31,7 +34,7 @@ const scale = useStemScale(props, {size: 'md'})
 const size = computed(() => scale.value.size as Size)
 
 const resolvedIcon = computed(() =>
-    props.icon ?? (props.orientation === 'vertical' ? 'i-ph-empty-light' : 'i-ph-empty'),
+    props.icon || (props.orientation === 'vertical' ? 'i-ph-empty-light' : 'i-ph-empty'),
 )
 
 // The empty-state glyph is an illustration, not an inline icon, so it keeps a
@@ -93,7 +96,7 @@ const descriptionSize: Record<Size, string> = {
     ]"
   >
     <SSpinner v-if="loading" :size="resolvedGlyphSize" :stroke="stroke" class="text-(--ui-text-muted) shrink-0"/>
-    <UIcon v-else :name="resolvedIcon" :style="glyphStyle"
+    <UIcon v-else-if="icon !== false" :name="resolvedIcon" :style="glyphStyle"
            class="text-(--ui-text-muted) shrink-0"/>
     <div v-if="description || $slots.description" class="flex flex-col gap-1"
          :class="orientation === 'vertical' ? 'items-center max-w-sm' : ''">

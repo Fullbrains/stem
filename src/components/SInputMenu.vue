@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, useAttrs} from 'vue'
-import {stemScaleClasses, stemScaleStyle, type StemScaleProps, stemScaleDefaults} from '../theme/scale'
+import {stemScaleClasses, stemScaleStyle, type StemScaleProps, stemScaleDefaults, stemMenuClasses} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
 
 /**
@@ -24,7 +24,7 @@ const resolvedStyle = computed(() => stemScaleStyle(scale.value))
 
 const ui = computed(() => {
   const given = (attrs.ui ?? {}) as Record<string, unknown>
-  const content = [given.content, ...scaleClasses.value].filter(Boolean).join(' ')
+  const content = [given.content, ...stemMenuClasses(scale.value)].filter(Boolean).join(' ')
   return content ? {...given, content} : given
 })
 </script>

@@ -63,7 +63,7 @@ The types are written out as literals, not derived (`keyof typeof stemScale`, te
 | `stemSpaceShift(v)` | The shift of a relative value in steps, `null` for an absolute one (a signed string or a non-zero number is a shift) |
 | `stemSpacePx(v)` | A space step in px |
 | `stemSizeClass(size)` | `s-size-{size}` |
-| `stemScaleClasses(props)` | The single-axis classes: `s-space-*`, `s-space-x-*`, `s-space-y-*`, `s-text-*`, `s-icon-*` (tokens only), `s-roundness-*`, `s-pill`, then always `s-optical-label-{mode}` and `s-control` |
+| `stemScaleClasses(props)` | The single-axis classes: `s-space-*`, `s-space-x-*`, `s-space-y-*`, `s-text-*`, `s-icon-*` (tokens only), `s-roundness-*`, `s-pill`, `s-pill-optical`, then always `s-optical-label-{mode}` and `s-control` |
 | `stemScaleStyle(props)` | `{'--s-icon-size': …}` for an `iconSize` that is not a token, else `undefined` |
 | `stemScaleVars(size, props)` | The whole scale as inline custom properties, for a root that cannot drop its size class (SAlert) |
 | `stemOpticalMode(v)` | The mode of `optical-label`; `false` → `never`, anything else unknown → `auto` |
@@ -90,7 +90,8 @@ Each class declares custom properties on the component's root; the theme reads t
 | `--s-px`, `--s-py` | Padding |
 | `--s-gap` | Gap between icon and label; follows space-x |
 | `--s-radius` | Squircle radius (read by `s-corner`) |
-| `--s-pill-x` | A pill's extra horizontal padding; `0px` on every `[class*="s-size-"]` |
+| `--s-pill-x` | A pill's extra horizontal padding; `0px` on every `[class*="s-size-"]`, and on a pill without `optical-pill` |
+| `--s-pill-optical` | The compensation's share of the height: `0`, `0.08` with `.s-pill-optical` |
 | `--s-corner-shape` | `round` on a pill; unset otherwise |
 | `--s-device-px` | The device pixel in CSS px: `1px`, `0.5px` at 2dppx, `1px / 3` at 3dppx |
 
@@ -104,6 +105,7 @@ Each class declares custom properties on the component's root; the theme reads t
 | `.s-icon-{xs…xl}` | `--s-icon-size` |
 | `.s-roundness-{xs…xl}` | `--s-radius` |
 | `.s-pill` | `--s-radius: 9999px`, `--s-corner-shape: round`, `--s-pill-x` |
+| `.s-pill-optical` | `--s-pill-optical: 0.08` (the `optical-pill` prop) |
 | `.s-optical-label-{auto, always, never}` | The four `--s-label-*` trims |
 | `.s-pill-full` | `width: calc(100% + 2 * var(--s-pill-x, 0px)); max-width: none` |
 | `.s-line-text` | `--s-line-room`, `--s-line-top`, `--s-line-bottom` |
@@ -113,14 +115,16 @@ Order matters: the single-axis classes come after `s-size-*` and `s-space-*` in 
 ### Pill
 
 ```css
+[class*="s-size-"] { --s-pill-x: 0px; --s-pill-optical: 0; }
 .s-pill {
     --s-radius: 9999px;
     --s-corner-shape: round;
-    --s-pill-x: calc((var(--s-icon-size) + 2 * var(--s-py)) * 0.08);
+    --s-pill-x: calc((var(--s-icon-size) + 2 * var(--s-py)) * var(--s-pill-optical, 0));
 }
+.s-pill-optical { --s-pill-optical: 0.08; }
 ```
 
-A pill's round ends take more of the corners than a squircle's, so the content would look closer to the edge. `--s-pill-x` (8% of the height) is added to the horizontal padding and taken back as a negative margin-x (`mx-[calc(var(--s-pill-x,0px)*-1)]` in `sizes.ts`): the layout box and the content stay where a squircle's would be, only the ends spill over the sides. Every sized root resets it to 0, so a control inside a pill does not inherit it.
+By default a pill has a squircle's padding: no compensation, its box is its layout box. The `optical-pill` scale prop (on a control, or on an `SScale` for all it holds) adds `s-pill-optical`. A pill's round ends take more of the corners than a squircle's, so the content would look closer to the edge: with it, `--s-pill-x` (8% of the height) is added to the horizontal padding and taken back as a negative margin-x (`mx-[calc(var(--s-pill-x,0px)*-1)]` in `sizes.ts`), so the layout box and the content stay where a squircle's would be and only the ends spill over the sides. Every sized root resets both variables, so a control inside a pill does not inherit them. SInputTags' tags read `--s-pill-optical` the same way.
 
 A negative margin widens only a box whose content sets its width. For a full-width pill use `s-pill-full` instead of `w-full`; on a squircle it is plain `w-full`.
 

@@ -13,15 +13,18 @@
  *
  * Text stays the default text color on outline, soft and subtle, so the
  * description reads at AA on every tint; the color lives in the icon, the
- * ground and the ring. Tones follow SHint: info is sky, the others the
- * theme's own (success, warning, error).
+ * ground and the ring. Tones follow SHint: info, success, warning and error
+ * are the theme's own.
  */
 
 export const alertSlots = {
   // On the Stem scale (sm by default; SAlert's size and scale props set the
   // variables inline, with its own defaults: space-x +2, space-y +4,
   // roundness +1).
-  root: 's-size-sm s-corner px-(--s-px) py-(--s-py) gap-(--s-gap)',
+  // A toast or a bare UAlert gets SAlert's sm defaults as classes (space-x
+  // +2, space-y +4, roundness +1, the description a text step below, the
+  // buttons a seventh of their height apart); SAlert's inline variables win.
+  root: 's-size-sm s-space-x-lg s-space-y-2xl s-roundness-md [--s-alert-description-text:12px] [--s-alert-description-leading:16px] [--s-alert-button-gap:4px] [--s-alert-button-h:28px] s-optical-label-auto s-corner px-(--s-px) py-(--s-py) gap-(--s-gap)',
   // The optical label trim on title and description, on the side of the
   // icon or avatar; `alone` without.
   wrapper: 'min-w-0 flex-1 flex flex-col text-(length:--s-text) ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=icon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=avatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)]',
@@ -35,22 +38,31 @@ export const alertSlots = {
   description: 'text-[length:var(--s-alert-description-text,var(--s-text))] leading-[var(--s-alert-description-leading,calc(var(--s-icon-size)+4px))] opacity-100',
   icon: 'shrink-0 size-(--s-icon-size)',
   // The actions are UButtons Nuxt UI renders from `actions`, so a toast
-  // cannot hand them SButton props: they are made SButton `sm rounded compact`
-  // here, whatever size an action asks for. The close pill is left alone.
+  // cannot hand them SButton props: they are made SAlert's own, SModalButtons
+  // sm (14px text, 16px icon, 6px padding-y, padding-x a seventh of the
+  // height more, 28px tall, a pill), whatever size an action asks for. Their
+  // variables are set here, as utilities, over the button's own size class.
   actions: `
     flex flex-wrap gap-(--s-gap) shrink-0
+    [&>button:not([data-slot=close]):not(.s-control)]:[--s-text:14px]
+    [&>button:not([data-slot=close]):not(.s-control)]:[--s-icon-size:16px]
+    [&>button:not([data-slot=close]):not(.s-control)]:[--s-py:6px]
+    [&>button:not([data-slot=close]):not(.s-control)]:[--s-px:calc(var(--s-py)+(var(--s-icon-size)+2*var(--s-py))/7)]
+    [&>button:not([data-slot=close]):not(.s-control)]:[--s-gap:8px]
     [&>button:not([data-slot=close]):not(.s-control)]:text-(length:--s-text)
     [&>button:not([data-slot=close]):not(.s-control)]:leading-(--s-icon-size)
     [&>button:not([data-slot=close]):not(.s-control)]:rounded-full!
     [&>button:not([data-slot=close]):not(.s-control)]:[corner-shape:initial]!
-    [&>button:not([data-slot=close]):not(.s-control)]:py-[calc(var(--s-py)/2)]!
+    [&>button:not([data-slot=close]):not(.s-control)]:py-(--s-py)!
     [&>button:not([data-slot=close]):not(.s-control)]:px-(--s-px)!
+    [&>button:not([data-slot=close]):not(.s-control)]:gap-(--s-gap)!
     [&>button:not([data-slot=close]):not(.s-control)]:min-h-0!
   `,
-  // The X is an action too: SButton `sm rounded compact soft`, the same pill
-  // as the actions beside it, with a 1em icon.
+  // The X: SAlert's own, an SCloseButton sm — the same pill as the actions,
+  // 36 × 28 (padding-x a seventh of the height more than padding-y).
   close: `
-    text-(length:--s-text) leading-(--s-icon-size) min-h-0! py-[calc(var(--s-py)/2)]! px-[calc(var(--s-py)/2)]!
+    [--s-text:14px] [--s-icon-size:16px] [--s-py:6px] [--s-px:calc(var(--s-py)+(var(--s-icon-size)+2*var(--s-py))/7)]
+    text-(length:--s-text) leading-(--s-icon-size) min-h-0! py-(--s-py)! px-(--s-px)!
     rounded-full! [corner-shape:initial]!
     bg-iron-400/20 hover:bg-iron-400/30 active:bg-iron-400/20
     text-muto-800 dark:text-muto-200 hover:text-muto-800 dark:hover:text-muto-200
@@ -63,10 +75,18 @@ export const alertSlots = {
 // title's line; the buttons (27px) overhang it by 3.5px above and below, so
 // they sit centred on it without making a one-line alert taller. In
 // `vertical` the X keeps the `horizontal` classes (Nuxt UI renders it there).
+/**
+ * The buttons' row centred on the title's line, so its top inset is the
+ * padding-y less their overhang; the same inset on the right, so the X sits
+ * as far from the right edge as from the top (--s-alert-button-h: their
+ * height).
+ */
+export const alertActionsInset = '-me-[calc(var(--s-px)-var(--s-py)+(var(--s-alert-button-h)-var(--s-icon-size))/2)]'
+
 export const alertOrientation = {
   // The buttons are a padding-y taller than the title's line: they overhang
   // it by half of it above and below, centred on it.
-  horizontal: {root: 'items-start', actions: 'items-start -my-[calc(var(--s-py)/2)]'},
+  horizontal: {root: 'items-start', actions: `items-start -my-[calc((var(--s-alert-button-h)-var(--s-icon-size))/2)] ${alertActionsInset}`},
   vertical: {root: 'items-start', actions: 'items-start mt-3'},
 }
 
@@ -130,10 +150,10 @@ const tones: Record<AlertColor, Tone> = {
     actionSolid: 'bg-white hover:bg-white/90 active:bg-white text-gray-800 hover:text-gray-800 dark:bg-white dark:hover:bg-white/90 dark:text-gray-800 dark:hover:text-gray-800',
   },
   info: {
-    icon: 'text-sky-700 dark:text-sky-400',
-    tint: 'from-sky-500/5 to-sky-500/5',
-    ring: 'ring-sky-600/25 dark:ring-sky-400/25',
-    solid: 'bg-sky-700 dark:bg-sky-600',
+    icon: 'text-(--ui-color-info-700) dark:text-(--ui-color-info-400)',
+    tint: 'from-(--ui-color-info-500)/5 to-(--ui-color-info-500)/5',
+    ring: 'ring-(--ui-color-info-600)/25 dark:ring-(--ui-color-info-400)/25',
+    solid: 'bg-(--ui-color-info-700) dark:bg-(--ui-color-info-600)',
     onSolid: 'text-white',
     closeSolid: 'bg-white/20 hover:bg-white/30 active:bg-white/20 text-white hover:text-white dark:text-white dark:hover:text-white',
     actionSolid: 'bg-white hover:bg-white/90 active:bg-white text-gray-800 hover:text-gray-800 dark:bg-white dark:hover:bg-white/90 dark:text-gray-800 dark:hover:text-gray-800',

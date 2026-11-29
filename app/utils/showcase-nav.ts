@@ -47,6 +47,7 @@ export const showcaseNav: ShowcaseNavGroup[] = [
       {label: 'Alert', to: '/components/alert'},
       {label: 'Badge', to: '/components/badge'},
       {label: 'Hint', to: '/components/hint'},
+      {label: 'Label', to: '/components/label'},
       {label: 'Empty', to: '/components/empty'},
       {label: 'Spinner', to: '/components/spinner'},
     ],

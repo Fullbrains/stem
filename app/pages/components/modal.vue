@@ -35,6 +35,7 @@ const controls: ShowcaseControl[] = [
   {group: 'Header', key: 'headerWrap', label: 'header-wrap', type: 'boolean'},
   {group: 'Header', key: 'headerSeparator', label: 'header-separator', type: 'boolean'},
   {group: 'Header', key: 'closeable', type: 'boolean', default: true},
+  {group: 'Header', key: 'headerButtonsSize', label: 'header-buttons size', type: 'select', prop: false, options: [{label: 'della modale', value: undefined}, '-1', '+1', 'xs', 'sm', 'md', 'lg', 'xl']},
 
   {group: 'Footer', key: 'footer', type: 'boolean', default: true},
   {group: 'Footer', key: 'footerSeparator', label: 'footer-separator', type: 'boolean', default: true},
@@ -130,7 +131,7 @@ await alert({title: 'Errore', message: 'Riprova.', icon: 'i-ph-warning-circle', 
       <template #default="{props, state: s, mode}">
         <PortalScope :mode="mode">
           <SButton label="Apri" icon="i-ph-arrow-square-out" @click="open[mode] = true"/>
-          <SModal v-bind="props" v-model:open="open[mode]">
+          <SModal v-bind="props" v-model:open="open[mode]" :header-buttons="s.headerButtonsSize ? {size: s.headerButtonsSize} : undefined">
             <template v-if="s.actions" #actions>
               <SModalButton icon="i-ph-arrow-square-out" aria-label="Apri a parte"/>
               <SModalButton icon="i-ph-trash" label="Rimuovi"/>

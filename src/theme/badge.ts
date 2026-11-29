@@ -7,7 +7,10 @@ export default {
     base: 's-corner font-normal',
     // The optical label trim on the side of an icon or avatar; `alone`
     // without icons. The siblings decide; the more specific selectors win.
-    label: 'ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=leadingIcon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=leadingAvatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [&:has(+[data-slot=trailingIcon])]:me-[calc(var(--s-label-icon-end,0em)*-1)]',
+    // It truncates along the line only, as a button's label: its line is as
+    // tall as the icon, at xs as the text itself, and clipped on both axes
+    // the descenders (g, y) lost their bottoms.
+    label: 'min-w-0 [overflow-x:clip]! [overflow-y:visible]! ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=leadingIcon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=leadingAvatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [&:has(+[data-slot=trailingIcon])]:me-[calc(var(--s-label-icon-end,0em)*-1)]',
   },
   variants: {
     size: sizes,

@@ -1,9 +1,9 @@
 import {computed, inject, provide, type ComputedRef, type InjectionKey} from 'vue'
-import {stemSizeStep, stemSpaceShift, stemSpaceStep, type StemScaleProps, type StemScaleResolved, type StemSize, type StemSizeValue, type StemSpace, type StemSpaceValue} from '../theme/scale'
+import {stemSizeStep, stemSpaceShift, stemSpaceStep, type StemScaleProps, type StemScaleResolved, type StemSize, type StemSizeValue, type StemSpace, type StemSpaceValue, stemSizeSpace} from '../theme/scale'
 
 /** The scale props a component resolves, and passes down. */
 export const stemScaleKeys = [
-  'size', 'textSize', 'iconSize', 'space', 'spaceX', 'spaceY', 'roundness', 'rounded', 'opticalLabel',
+  'size', 'textSize', 'iconSize', 'space', 'spaceX', 'spaceY', 'roundness', 'rounded', 'opticalLabel', 'opticalPill',
 ] as const satisfies readonly (keyof StemScaleProps)[]
 
 export const STEM_SCALE: InjectionKey<ComputedRef<StemScaleProps>> = Symbol('stem-scale')
@@ -45,7 +45,7 @@ const sizeStep = stemSizeStep as Step
 function settle(v: Space, size: StemSize | undefined): StemSpace | undefined {
   if (v == null) return undefined
   const by = stemSpaceShift(v)
-  return by == null ? v as StemSpace : stemSpaceStep(size ?? 'md', by)
+  return by == null ? v as StemSpace : stemSpaceStep(stemSizeSpace(size ?? 'md'), by)
 }
 
 /** A size shift with no base left: from md, Nuxt UI's default. */
@@ -62,12 +62,20 @@ function settleSize(v: StemSizeValue | undefined): StemSize | undefined {
  * leaves it undefined, and Nuxt UI's own default (or a UFieldGroup's size)
  * applies.
  *
+ * A `size` of its own (absolute, or a shift from the parent's) cuts the
+ * rest: the component takes nothing else from above — text, icon, space,
+ * roundness, rounded, the optical props — and starts from its size and its
+ * own defaults. Without one it inherits everything. A default size (an
+ * SModalButton's sm) is not its own: it stands where nothing came down.
+ *
  * `size`, `roundness`, `space`, `space-x` and `space-y` also take a shift
- * ('-1', '+2'): steps from the value the component would have otherwise —
- * its parent's, else its own default (a space or a roundness: its size's;
- * a size: md). A shift on a container reaches its children still a shift, so each
- * moves from its own size. A component's default shift (SModalButton's +1 x)
- * applies over what it inherits.
+ * ('-1', '+2'): steps from what the component inherits, else from its
+ * size's own (a size: md). A value set on the component replaces its
+ * default on that axis, so `space-y="-1"` on a button is its default and
+ * '-2' one step tighter. A shift on a container reaches its children still
+ * a shift, so each moves from its own size. Without a value of its own, a
+ * component's default shift (a button's '-1' y) applies over what it
+ * inherits.
  *
  * With `provide`, the component passes what it resolved to its children
  * (shifts with no base left kept as shifts).
@@ -82,22 +90,28 @@ export function useStemScale(
   // Before shifts are settled: what a container passes down.
   const layered = computed(() => {
     const out: Record<string, unknown> = {}
+    const p = (props.size == null ? parent?.value : undefined) ?? {}
     for (const k of stemScaleKeys) {
       if (k === 'size' || k === 'roundness' || k === 'space' || k === 'spaceX' || k === 'spaceY') continue
-      out[k] = props[k] ?? parent?.value[k] ?? defaults[k]
+      out[k] = props[k] ?? p[k] ?? defaults[k]
     }
-    const p = parent?.value ?? {}
-    out.size = layer(layerDefault(p.size, defaults.size, sizeStep), props.size, sizeStep)
-    out.roundness = layer(layerDefault(p.roundness, defaults.roundness, sizeStep), props.roundness, sizeStep)
-    // The parent's, then the default's, then the component's own; on each
+    out.size = layer(layerDefault(parent?.value.size, defaults.size, sizeStep), props.size, sizeStep)
+    // The component's own value replaces its default and moves from what it
+    // inherits; without one, the default over what it inherits. On each
     // axis `space` first, the axis' own prop over it.
-    const space = layer(layerDefault(p.space, defaults.space, spaceStep), props.space, spaceStep)
-    let x: Space = p.spaceX ?? p.space
-    x = layerDefault(layerDefault(x, defaults.space, spaceStep), defaults.spaceX, spaceStep)
-    x = layer(layer(x, props.space, spaceStep), props.spaceX, spaceStep)
-    let y: Space = p.spaceY ?? p.space
-    y = layerDefault(layerDefault(y, defaults.space, spaceStep), defaults.spaceY, spaceStep)
-    y = layer(layer(y, props.space, spaceStep), props.spaceY, spaceStep)
+    out.roundness = props.roundness != null
+      ? layer(p.roundness, props.roundness, sizeStep)
+      : layerDefault(p.roundness, defaults.roundness, sizeStep)
+    const ownSpace = props.space != null
+    const space = ownSpace ? layer(p.space, props.space, spaceStep) : layerDefault(p.space, defaults.space, spaceStep)
+    const axis = (inherited: Space, fallback: Space, own: Space): Space => {
+      const base = ownSpace ? layer(inherited, props.space, spaceStep) : undefined
+      if (own != null) return layer(ownSpace ? base : inherited, own, spaceStep)
+      if (ownSpace) return base
+      return layerDefault(layerDefault(inherited, defaults.space, spaceStep), fallback, spaceStep)
+    }
+    const x = axis(p.spaceX ?? p.space, defaults.spaceX, props.spaceX)
+    const y = axis(p.spaceY ?? p.space, defaults.spaceY, props.spaceY)
     out.space = space
     out.spaceX = x === space ? undefined : x
     out.spaceY = y === space ? undefined : y

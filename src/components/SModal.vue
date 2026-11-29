@@ -23,13 +23,22 @@ const props = withDefaults(defineProps<StemScaleProps & {
   footerSeparator?: boolean
   /** The footer buttons' scale (SModalFooter's `buttons`): size, spaceX, spaceY. */
   buttons?: {size?: StemSizeValue, spaceX?: StemSpaceValue, spaceY?: StemSpaceValue}
+  /** The header buttons' scale (SModalHeader's `buttons`): size (the modal's by default), spaceX, spaceY. */
+  headerButtons?: {size?: StemSizeValue, spaceX?: StemSpaceValue, spaceY?: StemSpaceValue}
   disabled?: boolean
   open?: boolean
   defaultOpen?: boolean
   /** Classes added to the slideover's own, per slot. */
   ui?: Partial<Record<'content' | 'header' | 'body' | 'footer', string>>
+  /**
+   * USlideover's `content` (Reka's DialogContent props and events, as
+   * `onOpenAutoFocus`), laid under the modal's own: its style keeps the
+   * width and the padding variable.
+   */
+  content?: Record<string, unknown>
 }>(), {
   ...stemScaleDefaults,
+  content: undefined,
   side: 'top',
   width: 'xl',
   header: true,
@@ -67,7 +76,7 @@ useStemScale(props, {}, {provide: true})
 
 // Header, body and footer share one padding, all around: three steps of
 // space above the modal's size (md: 16px).
-const padScale = useStemScale(props, {space: '+3'})
+const padScale = useStemScale(props, {space: '+4'})
 const padding = computed(() => `${stemSpacePx(padScale.value.space!)}px`)
 
 const sizeClasses = computed(() => {
@@ -113,7 +122,9 @@ const uiConfig = computed(() => {
 // radius (md: 16px, before the squircle factor).
 const radius = computed(() => `${stemScale[padScale.value.roundness ?? padScale.value.size ?? 'md'].radius * 2}px`)
 const content = computed(() => ({
+  ...props.content,
   style: {
+    ...(props.content?.style as Record<string, string> | undefined),
     ...(typeof sizeClasses.value === 'object' ? sizeClasses.value : {}),
     '--s-modal-p': padding.value,
     '--s-radius': radius.value,
@@ -154,6 +165,7 @@ function onUpdateOpen(value: boolean) {
           :icon="icon"
           :compact="headerCompact"
           :wrap="headerWrap"
+          :buttons="headerButtons"
           :closeable="closeable"
           :disabled="disabled"
           @close="handleClose"

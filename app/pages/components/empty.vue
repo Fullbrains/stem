@@ -7,6 +7,7 @@ const sizes = ['xs', 'sm', 'md', 'lg', 'xl']
 
 const icons = [
   {label: 'quella di default', value: undefined},
+  {label: 'nessuna (false)', value: false},
   {label: 'folder-open', value: 'i-ph-folder-open'},
   {label: 'magnifying-glass', value: 'i-ph-magnifying-glass'},
   {label: 'file-text-thin', value: 'i-ph-file-text-thin'},

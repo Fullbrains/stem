@@ -127,6 +127,8 @@ const still = {
   open: true,
   modal: false,
   portal: false,
+  // Shown open, side by side: dropdowns on a phone too, not a stack of sheets.
+  sheet: false,
 }
 
 function stillContent(extra: Record<string, unknown> = {}) {

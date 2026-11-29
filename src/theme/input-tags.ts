@@ -39,22 +39,23 @@ const remappedBase = baseCompoundVariants.map((cv) => {
 // round end, concentric with it: as far from the right edge as from the top
 // and bottom (sm: 2px). Its X is a gap from the text, as a button's trailing
 // icon. --s-tag-x: the X's icon; --s-tag-x-pad: the circle's padding.
-const tagPy: Record<string, string> = {
-  xs: '[--s-tag-py:0px] [--s-tag-x:8px] [--s-tag-x-pad:2px]',
+export const tagPy: Record<string, string> = {
+  xs: '[--s-tag-py:4px] [--s-tag-x:8px] [--s-tag-x-pad:2px]',
   sm: '[--s-tag-py:4px] [--s-tag-x:12px] [--s-tag-x-pad:4px]',
-  md: '[--s-tag-py:6px] [--s-tag-x:16px] [--s-tag-x-pad:4px]',
-  lg: '[--s-tag-py:8px] [--s-tag-x:20px] [--s-tag-x-pad:4px]',
-  xl: '[--s-tag-py:10px] [--s-tag-x:24px] [--s-tag-x-pad:4px]',
+  md: '[--s-tag-py:4px] [--s-tag-x:16px] [--s-tag-x-pad:4px]',
+  lg: '[--s-tag-py:6px] [--s-tag-x:20px] [--s-tag-x-pad:4px]',
+  xl: '[--s-tag-py:6px] [--s-tag-x:20px] [--s-tag-x-pad:4px]',
 }
 
-function tagSize(token: string) {
+export function tagSize(token: string) {
   return {
     root: tagPy[token]!,
-    // A pill, compensated as a rounded button's (--s-pill-x, 8% of its
-    // height): more padding-x, given back as a negative margin.
+    // A pill, compensated as a rounded button's when `optical-pill` is on
+    // (--s-pill-optical of its height): more padding-x, given back as a
+    // negative margin. None by default.
     // On the right the X's circle takes over: padding-right is its inset from
     // the pill's end, the gap is the button's less the circle's padding.
-    item: '[--s-tag-xp:min(var(--s-tag-x-pad),max(0px,calc((var(--s-icon-size)+2*var(--s-tag-py)-var(--s-tag-x))/2)))] py-(--s-tag-py) ps-[calc(var(--s-px)+(var(--s-icon-size)+2*var(--s-tag-py))*0.08)] ms-[calc((var(--s-icon-size)+2*var(--s-tag-py))*-0.08)] pe-[max(0px,calc((var(--s-icon-size)+2*var(--s-tag-py)-var(--s-tag-x)-2*var(--s-tag-xp))/2))] gap-[calc(var(--s-gap)-var(--s-tag-xp))] text-(length:--s-text) leading-(--s-icon-size)',
+    item: '[--s-tag-xp:min(var(--s-tag-x-pad),max(0px,calc((var(--s-icon-size)+2*var(--s-tag-py)-var(--s-tag-x))/2)))] py-(--s-tag-py) ps-[calc(var(--s-px)+(var(--s-icon-size)+2*var(--s-tag-py))*var(--s-pill-optical,0))] ms-[calc((var(--s-icon-size)+2*var(--s-tag-py))*var(--s-pill-optical,0)*-1)] pe-[max(0px,calc((var(--s-icon-size)+2*var(--s-tag-py)-var(--s-tag-x)-2*var(--s-tag-xp))/2))] gap-[calc(var(--s-gap)-var(--s-tag-xp))] text-(length:--s-text) leading-(--s-icon-size)',
     // The circle's padding shrinks when the tag is too short for it (a
     // small space), so the circle never outgrows the tag (--s-tag-xp).
     // As tall as the text's line in the flow (a negative margin-y), so the
@@ -65,23 +66,33 @@ function tagSize(token: string) {
 }
 
 // The field gives the tags' padding-y back; the typing line is a tag's height.
+// The tags a seventh of their height apart, as a row of pills (sm: 24px tags,
+// 3.4px), not the field's gap (that is the leading icon's).
+export const tagGap = 'gap-[calc((var(--s-icon-size)+2*var(--s-tag-py,0px))/7)]'
 const tagFieldCompounds = [
-  {class: {base: 'py-[calc(var(--s-py)-var(--s-tag-py,0px))]!'}},
+  {class: {base: `py-[calc(var(--s-py)-var(--s-tag-py,0px))]! ${tagGap}`}},
 ]
+
+// A tag's look, and the typing field beside the tags; UInputMenu's
+// `multiple` mode takes the same (its slots are `tagsItem`…, see
+// input-menu.ts).
+export const tagSlots = {
+  // As an SButton soft and rounded: always a pill, same tint and text.
+  item: 'rounded-full ring-0 font-normal bg-iron-400/20 text-muto-800 dark:text-muto-200',
+  // The label trim of a label with an icon on its right (stemLabelShift).
+  itemText: 'ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-icon-end,0em)*-1)]',
+  itemDelete: 'rounded-full cursor-pointer hover:bg-iron-400/30 text-muto-800 dark:text-muto-200 p-0',
+  // The typing field takes the space left on the row, instead of its
+  // intrinsic ~20ch that pushed it onto a second line.
+  // The optical label trim on the typed text, `alone` (its start only).
+  input: 'w-0 min-w-[4ch] leading-(--s-icon-size) h-[calc(var(--s-icon-size)+2*var(--s-tag-py,0px))] py-0 ms-[calc(var(--s-label-alone-start,0em)*-1)]',
+}
 
 export default {
   slots: {
     base: inputBase,
     trailingIcon: 'text-(--ui-text)!',
-    // As an SButton soft and rounded: always a pill, same tint and text.
-    item: 'rounded-full ring-0 font-normal bg-iron-400/20 text-muto-800 dark:text-muto-200',
-    // The label trim of a label with an icon on its right (stemLabelShift).
-    itemText: 'ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-icon-end,0em)*-1)]',
-    itemDelete: 'rounded-full cursor-pointer hover:bg-iron-400/30 text-muto-800 dark:text-muto-200 p-0',
-    // The typing field takes the space left on the row, instead of its
-    // intrinsic ~20ch that pushed it onto a second line.
-    // The optical label trim on the typed text, `alone` (its start only).
-    input: 'w-0 min-w-[4ch] leading-(--s-icon-size) h-[calc(var(--s-icon-size)+2*var(--s-tag-py,0px))] py-0 ms-[calc(var(--s-label-alone-start,0em)*-1)]',
+    ...tagSlots,
   },
   compoundVariants: [...remappedBase, ...inputTagsFocusRing, ...fixedSizeOverrides, ...fieldIconCompounds, ...tagFieldCompounds],
   variants: {

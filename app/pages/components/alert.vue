@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import theme from '#build/ui/alert'
 import toastTheme from '#build/ui/toast'
+import {alertClasses} from '../../../src/theme/alert-colors'
 import type {ShowcaseControl} from '~/utils/showcase-controls'
 
 const colors = themeKeys(theme, 'color')
@@ -86,6 +87,7 @@ function showToast(extra: Record<string, unknown> = {}) {
     close: state.value.close ? undefined : false,
     actions: actions.value,
     avatar: avatar.value,
+    ...(current.value.variant && current.value.variant !== 'outline' ? {ui: alertClasses((current.value.color ?? 'primary') as any, current.value.variant as any)} : {}),
     ...extra,
   })
 }
@@ -204,9 +206,11 @@ function showToast(extra: Record<string, unknown> = {}) {
             description="Lo useremo per tutti gli export di questo progetto."
             :actions="actions"
         >
-          <div class="mt-2 flex flex-wrap gap-1.5">
-            <SButton v-for="f in ['PDF', 'DOCX', 'Markdown', 'CSV']" :key="f" :label="f" size="xs" variant="soft" rounded/>
-          </div>
+          <template #default="{tint}">
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <SButton v-for="f in ['PDF', 'DOCX', 'Markdown', 'CSV']" :key="f" :label="f" size="xs" variant="soft" rounded :class="tint"/>
+            </div>
+          </template>
         </SAlert>
       </ShowcaseStage>
     </ShowcaseSection>

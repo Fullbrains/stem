@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, provide} from 'vue'
-import {stemSizeStep, stemSpacePx, stemSpaceShift, stemSpaceStep, type StemSize, type StemSizeValue, type StemSpaceValue} from '../theme/scale'
+import {stemSizeStep, stemSpacePx, stemSpaceShift, stemSpaceStep, type StemSize, type StemSizeValue, type StemSpaceValue, stemSizeSpace} from '../theme/scale'
 import {STEM_SCALE, useStemScale} from '../composables/useStemScale'
 
 /**
@@ -34,9 +34,9 @@ defineSlots<{
   default?: (props: {button: Record<string, unknown>, primary: Record<string, unknown>}) => unknown
 }>()
 
-const scale = useStemScale({}, {space: '+3'})
+const scale = useStemScale({}, {space: '+4'})
 const size = computed(() => scale.value.size ?? 'md')
-const padding = computed(() => scale.value.space ?? stemSpaceStep(size.value, 3))
+const padding = computed(() => scale.value.space ?? stemSpaceStep(stemSizeSpace(size.value), 4))
 
 const buttonScale = computed(() => {
   const b = props.buttons ?? {}

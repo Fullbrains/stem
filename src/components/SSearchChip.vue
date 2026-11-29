@@ -75,6 +75,7 @@ const displayValue = computed(() => {
       :space-y="scale.spaceY"
       :text-size="scale.textSize"
       :optical-label="scale.opticalLabel"
+      :optical-pill="scale.opticalPill"
       :icon-size="scale.iconSize"
       :roundness="scale.roundness"
       class="select-none"

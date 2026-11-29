@@ -5,8 +5,12 @@
  * same text, icon, padding, gap and radius, so they line up
  * wherever they sit side by side. The line height equals the icon size: text
  * and icon share one row, and a control is exactly `icon + 2 × padding-y`
- * tall (sm: 16 + 2 × 8 = 32px). Padding and gap are half the icon; the space scale
- * has one more step below xs, 2xs (4px), for tighter controls. Borders and focus rings are drawn inside.
+ * tall. The sizes are a zoom on the text: a control (padding-y a step below
+ * the size's own) is twice its text tall, 24 / 28 / 32 / 36 / 40px. The
+ * icons stay where a 1px stroke stays sharp (12, 16, 20, 24; md and lg
+ * share 20), so the padding takes up the difference: each size has its own
+ * step of the space scale (`space`), not one named after it. Borders and
+ * focus rings are drawn inside.
  *
  * The values live as CSS classes in src/css/scale.css (`s-size-*`,
  * `s-space-*`, `s-text-*`, `s-icon-*`, `s-roundness-*`, `s-pill`): keep the
@@ -19,12 +23,17 @@
 export type StemSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 export const stemScale = {
-  xs: {text: 12, icon: 12, space: 6, radius: 4},
-  sm: {text: 14, icon: 16, space: 8, radius: 6},
-  md: {text: 16, icon: 20, space: 10, radius: 8},
-  lg: {text: 18, icon: 24, space: 12, radius: 10},
-  xl: {text: 20, icon: 28, space: 14, radius: 12},
-} as const satisfies Record<StemSize, {text: number, icon: number, space: number, radius: number}>
+  xs: {text: 12, icon: 12, space: 8, step: 'sm', radius: 5},
+  sm: {text: 14, icon: 16, space: 8, step: 'sm', radius: 6},
+  md: {text: 16, icon: 20, space: 8, step: 'sm', radius: 7},
+  lg: {text: 18, icon: 20, space: 10, step: 'md', radius: 8},
+  xl: {text: 20, icon: 24, space: 10, step: 'md', radius: 9},
+} as const satisfies Record<StemSize, {text: number, icon: number, space: number, step: StemSize, radius: number}>
+
+/** A size's own step of the space scale (md: sm, 8px): where its shifts start. */
+export function stemSizeSpace(size: StemSize): StemSpace {
+  return stemScale[size].step
+}
 
 export const stemSizes = Object.keys(stemScale) as StemSize[]
 
@@ -100,6 +109,12 @@ export interface StemScaleProps {
    * `never`: none. See src/css/scale.css.
    */
   opticalLabel?: StemOpticalLabel
+  /**
+   * A pill's optical compensation: more padding-x (8% of its height), given
+   * back as a negative margin-x, so its content lines up with a squircle's.
+   * Off by default. See src/css/scale.css.
+   */
+  opticalPill?: boolean
 }
 
 /** The scale props once resolved: shifts settled into steps. */
@@ -129,6 +144,7 @@ export const stemScaleDefaults = {
   roundness: undefined,
   rounded: undefined,
   opticalLabel: undefined,
+  opticalPill: undefined,
 } as const
 
 /** The mode of `optical-label`; the old boolean still reads: true → auto, false → never. */
@@ -167,11 +183,21 @@ export function stemScaleClasses(p: StemScaleProps): string[] {
   if (isToken(p.iconSize)) out.push(`s-icon-${p.iconSize}`)
   if (p.roundness) out.push(`s-roundness-${p.roundness}`)
   if (p.rounded) out.push('s-pill')
+  if (p.opticalPill) out.push('s-pill-optical')
   out.push(`s-optical-label-${stemOpticalMode(p.opticalLabel)}`)
   // Marks a Stem control: themes that size bare Nuxt UI children (an alert's
   // or a toast's buttons) leave these alone.
   out.push('s-control')
   return out
+}
+
+/**
+ * The classes for a floating menu's panel (`content`) on the scale of its
+ * trigger: the same, less the pill. A rounded trigger (a chip in a search
+ * bar, a pill select) keeps its menu a squircle.
+ */
+export function stemMenuClasses(p: StemScaleProps): string[] {
+  return stemScaleClasses(p).filter(c => c !== 's-pill' && c !== 's-pill-optical')
 }
 
 /** Inline style for what a class can't say: an icon size off the scale. */
@@ -192,11 +218,11 @@ export function stemSizeClass(size: StemSize) {
   return `s-size-${size}`
 }
 
-const spacePx: Record<string, number> = {'0': 0, '2xs': 4, '2xl': 16, '3xl': 18, '4xl': 20, '5xl': 22}
+const spacePx: Record<string, number> = {'0': 0, '2xs': 4, 'xs': 6, 'sm': 8, 'md': 10, 'lg': 12, 'xl': 14, '2xl': 16, '3xl': 18, '4xl': 20, '5xl': 22}
 
 /** A step of the space scale in px (0, 2xs 4, xs 6 … xl 14 … 5xl 22). */
 export function stemSpacePx(v: StemSpace): number {
-  return String(v) in spacePx ? spacePx[String(v)]! : stemScale[v as StemSize].space
+  return spacePx[String(v)] ?? 0
 }
 
 /**
@@ -219,6 +245,7 @@ export function stemScaleVars(size: StemSize, p: StemScaleResolved): Record<stri
     '--s-gap': `${sx != null ? stemSpacePx(sx as StemSpace) : base.space}px`,
     '--s-radius': p.rounded ? '9999px' : `${stemScale[p.roundness ?? size].radius}px`,
     ...(p.rounded ? {'--s-corner-shape': 'round'} : {}),
+    '--s-pill-optical': p.opticalPill ? '0.08' : '0',
     ...stemOpticalVars(stemOpticalMode(p.opticalLabel)),
   }
 }

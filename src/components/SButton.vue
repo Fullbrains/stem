@@ -53,18 +53,20 @@ const resolvedStyle = computed(() => stemScaleStyle(scale.value))
 
 const slots = useSlots()
 
-// The icon is drawn in SButton's own leading slot, so UButton does not know
-// it is there (its `leading` variant stays off, and it would take the label
-// for one alone): the optical label trim on its left, after the icon,
-// is set here. Every other case is UButton's own (theme/button.ts).
+// The icon is drawn in SButton's own leading slot (or the caller's: an
+// avatar counts as an icon), so UButton does not know it is there (its
+// `leading` variant stays off, and it would take the label for one alone):
+// the optical label trim on its left, after the icon, is set here. Every
+// other case is UButton's own (theme/button.ts).
 const labelShift = computed(() =>
-  !!(props.icon || props.loading) && !!(props.label || slots.default),
+  !!(props.icon || props.loading || slots.leading) && !!(props.label || slots.default),
 )
 
 // Slot content takes UButton's place for the label, so the theme's trim
 // does not reach it: each side gets it here, `icon` beside an icon, `alone`
 // (the icon's air added) without.
 const slotLabelClass = computed(() => [
+  'min-w-0 truncate [overflow-x:clip]! [overflow-y:visible]!',
   labelShift.value ? stemLabelShift.iconStart : stemLabelShift.aloneStart,
   (props.caret || props.trailingIcon) ? stemLabelShift.iconEnd : stemLabelShift.aloneEnd,
 ].join(' '))

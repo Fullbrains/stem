@@ -16,6 +16,7 @@ const model = defineModel<boolean>({default: false})
       @click="model = !model"
   >
     <UIcon v-if="icon" :name="icon" class="size-3.5"/>
-    {{ label }}
+    <!-- On a phone the icon alone; the label still names the button. -->
+    <span :class="icon && 'max-sm:sr-only'">{{ label }}</span>
   </button>
 </template>

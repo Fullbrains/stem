@@ -8,6 +8,7 @@ const sizes: HintSize[] = ['xs', 'sm', 'md', 'lg']
 
 const icons = [
   {label: 'quella del colore', value: undefined},
+  {label: 'nessuna (false)', value: false},
   {label: 'lock-simple', value: 'i-ph-lock-simple'},
   {label: 'lightbulb', value: 'i-ph-lightbulb'},
   {label: 'clock', value: 'i-ph-clock'},

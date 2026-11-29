@@ -5,5 +5,7 @@ export default defineNuxtConfig({
   watch: ['src/theme/**', 'src/config.ts'],
   devServer: {
     port: 3272,
+    // On the network too, so a phone can open the playground (the Mac's .local name).
+    host: '::',
   },
 })

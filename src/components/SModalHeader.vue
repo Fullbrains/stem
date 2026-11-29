@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {safeHtml} from '../safeHtml'
-import {stemScale, stemSizeStep, stemSpacePx, stemSpaceStep} from '../theme/scale'
+import {stemScale, stemSizeStep, stemSpacePx, stemSpaceShift, stemSpaceStep, type StemSize, type StemSizeValue, type StemSpaceValue} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {modalButtonGap, modalButtonHeight} from '../theme/modal-button'
 
 const props = withDefaults(defineProps<{
   title?: string
@@ -19,6 +20,11 @@ const props = withDefaults(defineProps<{
   /** The title wraps onto as many lines as it needs, instead of being cut
    with an ellipsis: a document's name, a title the reader came for. */
   wrap?: boolean
+  /**
+   * The buttons' scale, the close and the actions at once: `size` (the
+   * modal's by default), `spaceX`, `spaceY`, each a step or a shift.
+   */
+  buttons?: {size?: StemSizeValue, spaceX?: StemSpaceValue, spaceY?: StemSpaceValue}
 }>(), {
   closeable: true,
   disabled: false,
@@ -30,7 +36,7 @@ defineEmits<{
 
 // The padding, all around, three steps of space above the modal's size
 // (md: 16px). It follows the modal's scale props.
-const scale = useStemScale({}, {space: '+3'})
+const scale = useStemScale({}, {space: '+4'})
 // The title a text step above the modal's size (the size's own in the
 // compact header), the description a step below and muted, right under it
 // (md: 18px, compact 16px, and 14px).
@@ -50,9 +56,11 @@ const descriptionHtml = computed(() => safeHtml(props.description))
  * buttons (actions and close) sit at the top, centred on a row as tall as
  * the title's line, as an alert's: the same place with or without an icon
  * above the title. However tall they are they overhang it equally above
- * and below, and the header is no taller for them.
+ * and below, and the header is no taller for them. On the right they sit
+ * as far from the edge as from the top: the padding less that overhang
+ * (--s-modal-button-h: their height).
  */
-const titleRow = 'h-[calc(var(--s-modal-title)*1.25)]'
+const titleRow = 'h-[calc(var(--s-modal-title)*1.25)] -me-[calc((var(--s-modal-button-h)-var(--s-modal-title)*1.25)/2)]'
 const compactClasses = computed(() => {
   if (props.compact === 'mobileOnly') {
     return {
@@ -67,15 +75,20 @@ const compactClasses = computed(() => {
       : {header: '[--s-modal-title:var(--s-modal-title-full)]', blockIcon: '', inlineIcon: 'hidden', buttons: titleRow}
 })
 
-// The buttons — the actions and the close — are a size below the modal's,
-// never below sm (an sm or xs modal keeps its own): the actions inherit it, the close is an SModalButton of it (md modal: sm,
-// 8 × 6px, 28px tall). A step above their size's space apart (md modal: 10px), the
-// modal's padding from the text.
-const buttonSize = computed(() => {
+// The buttons — the actions and the close — are the modal's size, or
+// `buttons.size` (a size, or a shift from the modal's): the actions inherit
+// it, the close is an SModalButton of it (md modal: md, 13 × 8px, 46 × 36
+// icon only). A seventh of their height apart (md modal: 5px, see
+// modal-button.ts), the modal's padding from the text.
+const buttonSize = computed<StemSize>(() => {
   const size = scale.value.size ?? 'md'
-  return size === 'xs' || size === 'sm' ? size : stemSizeStep(size, -1)
+  const given = props.buttons?.size
+  if (given == null) return size
+  const by = stemSpaceShift(given)
+  return by == null ? given as StemSize : stemSizeStep(size, by)
 })
-const buttonGap = computed(() => `${stemSpacePx(stemSpaceStep(buttonSize.value, 1))}px`)
+const buttonGap = computed(() => modalButtonGap(buttonSize.value, props.buttons?.spaceY))
+const buttonHeight = computed(() => `${modalButtonHeight(buttonSize.value, props.buttons?.spaceY)}px`)
 
 const slots = defineSlots<{
   title?: () => unknown
@@ -124,14 +137,18 @@ const slots = defineSlots<{
     <SScale
         v-if="slots.actions || closeable"
         :size="buttonSize"
+        :space-x="buttons?.spaceX"
+        :space-y="buttons?.spaceY"
         class="flex shrink-0 items-center"
         :class="compactClasses.buttons"
-        :style="{gap: buttonGap}"
+        :style="{gap: buttonGap, '--s-modal-button-h': buttonHeight}"
     >
       <slot name="actions"/>
       <SCloseButton
           v-if="closeable"
           :size="buttonSize"
+          :space-x="buttons?.spaceX"
+          :space-y="buttons?.spaceY"
           :disabled="disabled"
           @click="$emit('close')"
       />

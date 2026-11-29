@@ -10,8 +10,9 @@
  *   --s-text       font size
  *   --s-icon-size  icon size, and the line height: text and icon share one
  *                  row, so a control is exactly icon + 2 × padding-y tall
- *   --s-px/--s-py  padding: half the icon
- *   --s-gap        gap between icon and label: half the icon, follows space-x
+ *   --s-px/--s-py  padding: the size's own step of the space scale, so a
+ *                  control (a step below) is twice its text tall
+ *   --s-gap        gap between icon and label: the same step, follows space-x
  *
  * The space scale has two steps below xs: 2xs (4px), for tighter controls
  * (size="xs" space="2xs" is 20px tall), and 0, no padding and no gap; and
@@ -26,11 +27,11 @@
  * Source of the numbers: src/theme/scale.ts (keep the two in step).
  */
 @layer components {
-    .s-size-xs { --s-text: 12px; --s-icon-size: 12px; --s-px: 6px; --s-py: 6px; --s-gap: 6px; --s-radius: 4px; }
+    .s-size-xs { --s-text: 12px; --s-icon-size: 12px; --s-px: 8px; --s-py: 8px; --s-gap: 8px; --s-radius: 5px; }
     .s-size-sm { --s-text: 14px; --s-icon-size: 16px; --s-px: 8px; --s-py: 8px; --s-gap: 8px; --s-radius: 6px; }
-    .s-size-md { --s-text: 16px; --s-icon-size: 20px; --s-px: 10px; --s-py: 10px; --s-gap: 10px; --s-radius: 8px; }
-    .s-size-lg { --s-text: 18px; --s-icon-size: 24px; --s-px: 12px; --s-py: 12px; --s-gap: 12px; --s-radius: 10px; }
-    .s-size-xl { --s-text: 20px; --s-icon-size: 28px; --s-px: 14px; --s-py: 14px; --s-gap: 14px; --s-radius: 12px; }
+    .s-size-md { --s-text: 16px; --s-icon-size: 20px; --s-px: 8px; --s-py: 8px; --s-gap: 8px; --s-radius: 7px; }
+    .s-size-lg { --s-text: 18px; --s-icon-size: 20px; --s-px: 10px; --s-py: 10px; --s-gap: 10px; --s-radius: 8px; }
+    .s-size-xl { --s-text: 20px; --s-icon-size: 24px; --s-px: 10px; --s-py: 10px; --s-gap: 10px; --s-radius: 9px; }
 
     .s-space-0 { --s-px: 0px; --s-py: 0px; --s-gap: 0px; }
     .s-space-2xs { --s-px: 4px; --s-py: 4px; --s-gap: 4px; }
@@ -75,35 +76,37 @@
     .s-icon-xs { --s-icon-size: 12px; }
     .s-icon-sm { --s-icon-size: 16px; }
     .s-icon-md { --s-icon-size: 20px; }
-    .s-icon-lg { --s-icon-size: 24px; }
-    .s-icon-xl { --s-icon-size: 28px; }
-    .s-roundness-xs { --s-radius: 4px; }
+    .s-icon-lg { --s-icon-size: 20px; }
+    .s-icon-xl { --s-icon-size: 24px; }
+    .s-roundness-xs { --s-radius: 5px; }
     .s-roundness-sm { --s-radius: 6px; }
-    .s-roundness-md { --s-radius: 8px; }
-    .s-roundness-lg { --s-radius: 10px; }
-    .s-roundness-xl { --s-radius: 12px; }
+    .s-roundness-md { --s-radius: 7px; }
+    .s-roundness-lg { --s-radius: 8px; }
+    .s-roundness-xl { --s-radius: 9px; }
 
     /* Pill: a round end whatever the height, never a squircle. */
     /*
      * Pill: a round end whatever the height, never a squircle.
      *
-     * Its round ends take more of the corners than a squircle does, so the
-     * content looks closer to the edge at the same padding. --s-pill-x adds
-     * the difference to the horizontal padding: the area the round ends lose
-     * over the squircle's, spread over the height, about 8% of it (sm 2.6px,
-     * xl 4.5px), and takes it back as a negative margin-x. The layout box and
-     * the content stay where a squircle's would be (icons and text line up
-     * with a squircle above or below); only the pill's ends spill over the
-     * sides. The height never changes; an icon-only pill gets neither, and
-     * stays a circle. Every sized root resets it, so a control inside a pill
-     * does not inherit it.
+     * By default a pill has a squircle's padding, and its box is its layout
+     * box: no optical compensation. The `optical-pill` scale prop turns it on
+     * (s-pill-optical), on a control or on an SScale for all it holds. Its
+     * round ends take more of the corners than a squircle does, so the
+     * content looks closer to the edge at the same padding: --s-pill-x adds
+     * --s-pill-optical (8%) of the height to the horizontal padding (sm
+     * 2.2px, xl 4.2px) and takes it back as a negative margin-x. The layout
+     * box and the content then stay where a squircle's would be; only the
+     * pill's ends spill over the sides. The height never changes; an
+     * icon-only circle gets neither. Every sized root resets both, so a
+     * control inside a pill does not inherit them.
      */
-    [class*="s-size-"] { --s-pill-x: 0px; }
+    [class*="s-size-"] { --s-pill-x: 0px; --s-pill-optical: 0; }
     .s-pill {
         --s-radius: 9999px;
         --s-corner-shape: round;
-        --s-pill-x: calc((var(--s-icon-size) + 2 * var(--s-py)) * 0.08);
+        --s-pill-x: calc((var(--s-icon-size) + 2 * var(--s-py)) * var(--s-pill-optical, 0));
     }
+    .s-pill-optical { --s-pill-optical: 0.08; }
 
     /*
      * Optical label: a letter carries air inside its own box (the font's side

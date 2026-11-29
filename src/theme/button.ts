@@ -6,8 +6,10 @@ export default {
     base: 'cursor-pointer select-none s-corner transition duration-300 font-normal disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2',
     // The label truncates along the line only: its line is as tall as the
     // icon, and the text's own box is taller at xs and sm — clipped on both
-    // axes, the descenders (g, y) lost their bottoms.
-    label: '[overflow-x:clip]! [overflow-y:visible]!',
+    // axes, the descenders (g, y) lost their bottoms. min-w-0: a flex item
+    // clipped is not a scroll container, so it kept its text's width and a
+    // button narrower than its label never truncated.
+    label: 'min-w-0 [overflow-x:clip]! [overflow-y:visible]!',
   },
   compoundVariants: [
     // Icon only (no label): Nuxt UI calls it `square` and gives it a smaller
@@ -15,9 +17,10 @@ export default {
     // as tall as the same control with a label — and square, since padding-x
     // and padding-y are equal unless space-x / space-y set them apart.
     // A round one wider than tall (space-x above space-y) is a pill, and takes
-    // the pill's compensation as a label does (--s-pill-x, more padding-x
-    // given back as a negative margin); a circle (px = py) takes none, so it
-    // stays a circle. --s-pill-sq: --s-pill-x where px > py, else 0.
+    // the pill's compensation as a label does, when `optical-pill` turns it
+    // on (--s-pill-x, more padding-x given back as a negative margin); a
+    // circle (px = py) takes none, so it stays a circle. --s-pill-sq:
+    // --s-pill-x where px > py, else 0.
     {square: true, class: {base: '[--s-pill-sq:min(var(--s-pill-x,0px),max(0px,calc((var(--s-px)-var(--s-py))*1000)))] px-[calc(var(--s-px)+var(--s-pill-sq))]! py-(--s-py)! mx-[calc(var(--s-pill-sq)*-1)]!'}},
     // The optical label trim on the side of an icon; `alone` on a side without
     // (SButton draws its own leading icon and sets that side itself).

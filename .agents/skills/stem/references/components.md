@@ -41,7 +41,7 @@ Only components pass a scale down (provide/inject): a plain `<div>` cannot. Use 
 |-----------|--------|----------------|----------------------------|
 | SButton | — (md) | `spaceY: '-1'` | 10 × 8px padding, 36px tall |
 | SBadge | — (md) | `rounded`, `spaceY: '-1'` | pill, 36px tall (sm: 28px) |
-| SModalButton, SCloseButton | sm | `spaceY: '-1'`, soft, `rounded` | 8 × 6px, 28px tall |
+| SModalButton, SCloseButton | sm | `spaceY: '-1'`, padding-x `py + height / 7`, soft, `rounded` | 10 × 6px, 28px tall (icon only 36 × 28) |
 | SInput, SSelect, SSelectMenu, SInputMenu, SInputTags | — (md) | none | 40px tall |
 | STextarea | — (md) | `spaceY: '+1'` | 12px padding-y |
 | SDropdownMenu | — (md) | none | items 40px tall |
@@ -128,7 +128,7 @@ A scale for everything inside it. Renders one plain element carrying the scale's
 
 **Passes through:** every other SButton prop and event (`label`, `icon`, `caret`, `color`, `variant`, `loading`, `to`, `text-size`, `icon-size`…); a `variant` given by the caller wins over soft. It forwards no slots: use `label` and `icon`.
 
-- sm: 8 × 6px, 28px tall. Icon only, pass `aria-label`.
+- sm: 10 × 6px, 28px tall; padding-x is padding-y plus a seventh of the height at every size (md 13 × 8px, 46 × 36 icon only), unless `space`/`space-x` is given. Icon only, pass `aria-label`.
 - It resolves size and space itself and hands SButton absolute values.
 
 ```vue
@@ -361,7 +361,7 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 
 - Colours `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`; variants `outline` (default), `soft`, `subtle`, `solid`.
 - sm: 12 × 16px padding, 8px radius. Its children inherit its size and type, not its space or radius.
-- Actions (from `actions`) and the X are SModalButtons of the alert's size with their own defaults (sm: 28px tall), a step below the alert's space-x apart (sm: 10px). In `horizontal` their row is exactly the title's line and they are centred on it, so a one-line alert is no taller for them.
+- Actions (from `actions`) and the X are SModalButtons of the alert's size with their own defaults (sm: 28px tall), a seventh of their height apart (sm: 4px), as in a modal's header. In `horizontal` their row is exactly the title's line and they are centred on it, so a one-line alert is no taller for them.
 - In the `#actions` slot bind `button` on a plain SModalButton and `primary` on the default action (primary, solid); each carries size, the `buttons` space and the solid tint.
 - On a solid alert the X and the soft actions take the tone's tint, a solid action the ground's opposite.
 - The description is a text step below the title, on lines of that step's icon plus 4px (sm alert: 12px on 16px lines).
@@ -384,16 +384,35 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 
 A toast has no such slot: its `description` takes a render function. `UToast` has no `variant` either: pass `ui: alertClasses(color, variant)` to `toast.add()`.
 
+## SLabel
+
+An icon and a text on the Stem scale: a date, a duration, a count, the meta line of a card or of a menu item.
+
+| Prop | Type | Default | Meaning |
+|------|------|---------|---------|
+| scale props | | `size: 'xs'` | `spaceX` is the gap |
+| `icon` | `string` | — | |
+| `label` | `string` | — | Or the default slot |
+| `color` | `'muted' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | — | None: the text colour of what holds it |
+| `as` | `string` | `'span'` | The tag |
+| `trailing` | `boolean` | `false` | The icon after the text |
+| `wrap` | `boolean` | `false` | On as many lines as it needs, the icon on the first; otherwise one line, truncated |
+
+Exported: `labelColors` (each colour's text class and hint icon), types `LabelColor`, `LabelSize`.
+
+- Inline (`inline-flex`), no padding or margin of its own; the text is trimmed by the letter's air on the icon's side.
+- The lines are as tall as the size's icon whatever `icon-size` says.
+
 ## SHint
 
-One small line telling where a rule applies.
+One small line telling where a rule applies: an SLabel as a `<p>` that wraps, in a colour with that colour's icon.
 
 | Prop | Type | Default | Meaning |
 |------|------|---------|---------|
 | scale props | | `size: 'xs'` | `spaceX` is the gap |
 | `color` | `'muted' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'muted'` | The whole line's colour, and its icon |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'xs'` (inherited first) | |
-| `icon` | `string` | the colour's own | `i-ph-info` (muted, primary, info), `i-ph-check-circle`, `i-ph-warning`, `i-ph-warning-circle` |
+| `icon` | `string \| false` | the colour's own | `i-ph-info` (muted, primary, info), `i-ph-check-circle`, `i-ph-warning`, `i-ph-warning-circle`; `false` for the text alone |
 
 **Slots:** `default` (the text). Types `HintColor`, `HintSize` are exported.
 
@@ -494,6 +513,7 @@ A sheet built on `USlideover`, with a header, a body and a footer.
 | `headerSeparator` | `boolean` | — | A line under the header |
 | `footerSeparator` | `boolean` | `true` | A line over the footer |
 | `buttons` | `{size?, spaceX?, spaceY?}` | — | The footer buttons' scale (SModalFooter's `buttons`) |
+| `headerButtons` | `{size?, spaceX?, spaceY?}` | — | The header buttons' scale (X and `#actions`): size the modal's by default; each a step or a shift |
 | `disabled` | `boolean` | `false` | Not dismissible, and the X disabled |
 | `open` | `boolean` | `undefined` | Controlled state (`v-model:open`) |
 | `defaultOpen` | `boolean` | — | |
@@ -508,7 +528,7 @@ A sheet built on `USlideover`, with a header, a body and a footer.
 - The panel's radius is twice the size's (md: 16px, before the squircle factor).
 - With `side="top"` (default) it slides from the bottom below sm, where it is a bottom sheet with square lower corners, and from the top from sm.
 - The header's title is a text step above the modal's size (md: 18px; the size's own when compact), semibold; the description a step below, muted.
-- Header buttons are a size below the modal's, never below sm; `#actions` content inherits it. They sit at the top, centred on a row as tall as the title's line.
+- Header buttons are the modal's size by default, or `header-buttons` (`{size, spaceX, spaceY}`, a step or a shift each); `#actions` content inherits it. They sit at the top, centred on a row as tall as the title's line.
 - Footer buttons: see SModalFooter.
 
 ```vue
@@ -537,7 +557,7 @@ The modal's header. Used by SModal; reads the scale from its parent (it takes no
 
 **Emits:** `close`. **Slots:** `title`, `description`, `actions`.
 
-- The actions and the close sit in an `SScale` of the buttons' size, a step above that size's space apart (md modal: sm buttons, 10px).
+- The actions and the close sit in an `SScale` of the buttons' size, a seventh of their height apart (md modal: md buttons, 5px).
 
 ## SModalFooter
 

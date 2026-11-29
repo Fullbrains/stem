@@ -33,6 +33,7 @@ export {
   stemScale,
   stemSizes,
   stemScaleClasses,
+  stemMenuClasses,
   stemScaleStyle,
   stemScaleVars,
   stemSpaceStep,
@@ -41,6 +42,8 @@ export {
   type StemOpticalLabel,
   type StemSize,
   type StemSpace,
+  type StemSpaceValue,
+  type StemSizeValue,
   type StemScaleProps,
 } from './scale'
 

@@ -164,6 +164,22 @@ const iconCases: Record<string, Record<string, unknown>> = {
     </ShowcaseSection>
 
     <ShowcaseSection
+        title="Embedded"
+        description="Dentro un riquadro che non è suo (una cella di form, una card): niente bordo, fondo, padding, altezza né raggio, e il testo di chi lo contiene. Il riquadro lo disegna il contenitore."
+    >
+      <ShowcaseStage>
+        <label class="flex w-64 flex-col gap-1 rounded-lg bg-iron-500/10 px-3 py-2 text-base">
+          <span class="text-xs text-(--ui-text-muted)">Titolo della pratica</span>
+          <SInput embedded placeholder="Senza titolo"/>
+        </label>
+        <label class="flex w-64 flex-col gap-1 rounded-lg ring-1 ring-iron-500/30 px-3 py-2 text-sm">
+          <span class="text-xs text-(--ui-text-muted)">Nota (text-sm del contenitore)</span>
+          <STextarea embedded autoresize :rows="2" placeholder="Scrivi una nota"/>
+        </label>
+      </ShowcaseStage>
+    </ShowcaseSection>
+
+    <ShowcaseSection
         title="FieldGroup"
         description="Input e pulsante incollati: gli angoli interni si azzerano e uno scarto d'altezza salta all'occhio."
     >

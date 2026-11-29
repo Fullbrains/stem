@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {stemScale, stemScaleVars, stemSizeStep, stemSpacePx, stemSpaceShift, stemSpaceStep, type StemScaleProps, type StemSize, type StemSizeValue, type StemSpaceValue, stemScaleDefaults} from '../theme/scale'
-import {alertClasses, alertSolidAction, type AlertColor, type AlertVariant} from '../theme/alert-colors'
+import {alertActionsInset, alertClasses, alertSolidAction, type AlertColor, type AlertVariant} from '../theme/alert-colors'
 import {STEM_SCALE, useStemScale} from '../composables/useStemScale'
+import {modalButtonGap, modalButtonHeight} from '../theme/modal-button'
 import {useAppConfig} from '#imports'
 import {useLocale} from '@nuxt/ui/composables'
 import {computed, provide, useAttrs, useSlots} from 'vue'
@@ -80,7 +81,7 @@ const props = withDefaults(defineProps<StemScaleProps & {
 const scale = useStemScale(props, {size: 'sm', spaceX: '+2', spaceY: '+4', roundness: '+1'})
 
 // The buttons are SModalButtons of the alert's size, with SModalButton's
-// own defaults (sm: 8 × 6px, 28px tall), as everywhere else; the
+// own defaults (sm: 10 × 6px, 28px tall), as everywhere else; the
 // `buttons` prop moves the group from there.
 function shiftOr<T>(v: unknown, base: T, step: (from: T, by: number) => T): T {
   if (v == null) return base
@@ -95,7 +96,8 @@ const scaleStyle = computed(() => ({
   ...stemScaleVars(scale.value.size!, scale.value),
   '--s-alert-description-text': `${stemScale[descriptionSize.value].text}px`,
   '--s-alert-description-leading': `${stemScale[descriptionSize.value].icon + 4}px`,
-  '--s-alert-button-gap': `${stemSpacePx(stemSpaceStep(scale.value.spaceX ?? scale.value.space ?? scale.value.size!, -1))}px`,
+  '--s-alert-button-gap': modalButtonGap(buttonSize.value, props.buttons?.spaceY),
+  '--s-alert-button-h': `${modalButtonHeight(buttonSize.value, props.buttons?.spaceY)}px`,
 }))
 
 // What the buttons inside inherit: the alert's size and type. Not its
@@ -137,6 +139,10 @@ const actionParams = computed(() => ({
   button: {...buttonScale.value, class: actionTint({})},
   primary: {...buttonScale.value, ...primaryAction, class: actionTint(primaryAction)},
 }))
+// The default slot gets them too, and `tint`: the class a soft control
+// takes on this alert (on a solid one the iron ground would vanish), for a
+// control of another size than the actions'.
+const bodyParams = computed(() => ({...actionParams.value, tint: closeTint.value}))
 
 const slots = useSlots()
 const attrs = useAttrs()
@@ -179,8 +185,9 @@ const cells = computed(() => hasIcon.value
 // The actions' row is exactly the title's line, the buttons centred on it:
 // however tall they are, they overhang it equally above and below, and a
 // one-line alert is no taller for them.
-const actionsClass = 'my-0 h-(--s-icon-size) items-center content-center'
-// Between the buttons: a step below the alert's own space (sm: 10px).
+const actionsClass = `my-0 h-(--s-icon-size) items-center content-center ${alertActionsInset}`
+// Between the buttons: a seventh of their height (sm: 4px), as in a
+// modal's header (modal-button.ts).
 const actionsGap = 'gap-(--s-alert-button-gap)'
 
 const ui = computed(() => {
@@ -238,7 +245,7 @@ const bodyClass = computed(() => {
       </p>
       <slot v-else-if="!spread" name="description">{{ description }}</slot>
       <div :class="bodyClass">
-        <slot/>
+        <slot v-bind="bodyParams"/>
       </div>
     </template>
   </UAlert>

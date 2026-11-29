@@ -7,11 +7,14 @@ export {
   stemScale,
   stemSizes,
   stemScaleClasses,
+  stemMenuClasses,
   stemScaleStyle,
   stemScaleVars,
   stemSpaceStep,
   type StemSize,
   type StemSpace,
+  type StemSpaceValue,
+  type StemSizeValue,
   type StemScaleProps,
 } from './theme/scale'
 
@@ -36,6 +39,10 @@ export {
   type InputVariant,
   type ContainerClasses,
 } from './theme/input-container'
+
+// `embedded` fields (SInput, STextarea, SSelectMenu, SInputTags): the classes,
+// for a bare Nuxt UI field that must sit in a box the same way.
+export { embeddedBase, embeddedUi } from './theme/embedded'
 
 // Stem's arrow for floating panels: SPopover, STooltip and SDropdownMenu use
 // it for `arrow`; a bare Nuxt UI overlay takes `:arrow="stemArrow"`.
@@ -69,6 +76,7 @@ export { default as SSearchFilter } from './components/SSearchFilter.vue'
 export { default as SSearchOrder } from './components/SSearchOrder.vue'
 export { default as SEmpty } from './components/SEmpty.vue'
 export { default as SHint } from './components/SHint.vue'
+export { default as SLabel } from './components/SLabel.vue'
 export { default as SColorPicker } from './components/SColorPicker.vue'
 export { default as SScrollArea } from './components/SScrollArea.vue'
 export { default as SPopover } from './components/SPopover.vue'
@@ -83,11 +91,14 @@ export { default as STooltip } from './components/STooltip.vue'
 export type { SSearchFilterOption, SSearchFilterGroup } from './components/SSearchFilter.vue'
 export type { SearchTintColor } from './theme/search-tint'
 export type { HintColor, HintSize } from './components/SHint.vue'
+export { labelColors, type LabelColor, type LabelSize } from './components/SLabel.vue'
 
 // Composables
 export { useConfirmModal } from './composables/useConfirmModal'
 export { useAlertModal } from './composables/useAlertModal'
 export { useStemScale, STEM_SCALE, stemScaleKeys } from './composables/useStemScale'
+export { useHoverPointer } from './composables/useHoverPointer'
+export { usePhone } from './composables/usePhone'
 
 // Icon loader (used by SIcon via provide/inject)
 export { STEM_ICON_LOADER, type StemIconLoader } from './icon-loader'

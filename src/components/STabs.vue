@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, useAttrs} from 'vue'
-import {stemScaleClasses, stemScaleStyle, stemSizeStep, stemSpaceStep, type StemScaleProps, stemScaleDefaults} from '../theme/scale'
+import {stemScaleClasses, stemScaleStyle, stemSizeStep, stemSpaceStep, type StemScaleProps, stemScaleDefaults, stemSizeSpace} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
 
 /**
@@ -33,7 +33,7 @@ const resolvedUi = computed(() => {
   return {
     ...ui,
     trailingBadgeSize: ui.trailingBadgeSize ?? badge,
-    trailingBadge: [`group-data-[state=active]:text-current s-pill s-space-x-${stemSpaceStep(badge, -1)} s-space-y-${stemSpaceStep(badge, -1)} my-[calc(var(--s-py)*-1)]`, ui.trailingBadge].filter(Boolean).join(' '),
+    trailingBadge: [`group-data-[state=active]:text-current s-pill s-space-x-${stemSpaceStep(stemSizeSpace(badge), -1)} s-space-y-${stemSpaceStep(stemSizeSpace(badge), -1)} my-[calc(var(--s-py)*-1)]`, ui.trailingBadge].filter(Boolean).join(' '),
   }
 })
 
