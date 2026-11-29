@@ -6,7 +6,7 @@ const steps = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '90
 // Le palette di Stem (cambiano in scuro) e le Tailwind che i temi usano direttamente.
 const palettes = [
   {name: 'stem', note: 'primary · chiaro: tar, scuro: zinc'},
-  {name: 'iron', note: 'secondary e superfici · chiaro: slate, scuro: zinc'},
+  {name: 'iron', note: 'secondary e superfici · chiaro: cool grey (hue 248), scuro: zinc'},
   {name: 'muto', note: 'neutral, testo · chiaro: gray, scuro: zinc'},
   {name: 'gray', note: 'Tailwind · primary in chiaro (solid, testo, anelli)'},
 ]

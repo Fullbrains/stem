@@ -13,18 +13,20 @@
     --color-stem-900: oklch(0.215 0.019 244);
     --color-stem-950: oklch(0.171 0.020 244);
 
-    /* iron — light: slate */
-    --color-iron-50: oklch(98.4% 0.003 247.858);
-    --color-iron-100: oklch(96.8% 0.007 247.896);
-    --color-iron-200: oklch(92.9% 0.013 255.508);
-    --color-iron-300: oklch(86.9% 0.022 252.894);
-    --color-iron-400: oklch(70.4% 0.04 256.788);
-    --color-iron-500: oklch(55.4% 0.046 257.417);
-    --color-iron-600: oklch(44.6% 0.043 257.281);
-    --color-iron-700: oklch(37.2% 0.044 257.287);
-    --color-iron-800: oklch(27.9% 0.041 260.031);
-    --color-iron-900: oklch(20.8% 0.042 265.755);
-    --color-iron-950: oklch(12.9% 0.042 264.695);
+    /* iron — light: a cool grey at hue 248, slate's lightness at each step; its
+       chroma a twentieth of the way to white (to black below the middle), so
+       every step is the same tint, as a transparency of it would be */
+    --color-iron-50: oklch(0.981 0.0015 248);
+    --color-iron-100: oklch(0.966 0.0017 248);
+    --color-iron-200: oklch(0.929 0.0035 248);
+    --color-iron-300: oklch(0.864 0.0068 248);
+    --color-iron-400: oklch(0.705 0.0148 248);
+    --color-iron-500: oklch(0.549 0.0226 248);
+    --color-iron-600: oklch(0.461 0.0231 248);
+    --color-iron-700: oklch(0.372 0.0186 248);
+    --color-iron-800: oklch(0.279 0.0140 248);
+    --color-iron-900: oklch(0.208 0.0104 248);
+    --color-iron-950: oklch(0.129 0.0065 248);
 
     /* muto — light: gray */
     --color-muto-50: oklch(98.5% 0.002 247.839);

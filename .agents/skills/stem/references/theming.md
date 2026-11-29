@@ -228,7 +228,7 @@ export const stemColors = {
 | Palette | Role | Light (`colors-theme.css`) | Dark (`colors.css`, `.dark`) |
 |---------|------|----------------------------|-------------------------------|
 | `stem` | primary | tar, a custom oklch ramp (hue 244) | zinc |
-| `iron` | secondary, UI surfaces, borders, rings | slate | zinc |
+| `iron` | secondary, UI surfaces, borders, rings | cool grey, hue 248 | zinc |
 | `muto` | neutral, text | gray | zinc |
 | `smut` | muted text | a cool grey in 25-step increments, 50 … 950 (hue 241) | the same values |
 

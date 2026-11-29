@@ -204,7 +204,7 @@ Stem maps semantic colors to specific Tailwind palettes:
 | info      | sky     | |
 | error     | rose    | |
 
-`stem`, `iron` and `muto` are Stem's own palettes, registered in `colors-theme.css`, with `smut`: a cool grey in 25-step increments (50, 75, 100 … 950), mode-stable. `--ui-text-muted` is its lightest step that keeps WCAG AA (4.5:1) on white and on elevated surfaces: `smut-525` in light, `smut-400` in dark. In light mode they are built on tar (a custom oklch ramp), slate and gray; in dark mode `colors.css` overrides all three with zinc.
+`stem`, `iron` and `muto` are Stem's own palettes, registered in `colors-theme.css`, with `smut`: a cool grey in 25-step increments (50, 75, 100 … 950), mode-stable. `--ui-text-muted` is its lightest step that keeps WCAG AA (4.5:1) on white and on elevated surfaces: `smut-525` in light, `smut-400` in dark. In light mode they are built on tar (a custom oklch ramp), iron's own cool grey (hue 248, slate's lightness at each step, chroma a twentieth of the distance to white, or to black below the middle: one tint at every step) and gray; in dark mode `colors.css` overrides all three with zinc.
 
 **Light-mode primary uses Tailwind `gray`, not the `stem` ramp.** Solid backgrounds, default text, indicators and rings resolve to `gray-800`, with `gray-700` for hover. The `stem` ramp still drives dark mode (`stem-100`/`stem-300`/`stem-900`), and `stem-600` is deliberately kept for `neutral solid` and `neutral outline` in badge and alert — that is the one place primary and neutral stay visually distinct, since `muto` *is* Tailwind gray.
 
