@@ -58,6 +58,8 @@ const props = withDefaults(defineProps<StemScaleProps & {
   activeColor?: SearchTintColor
   /** Chip text for a multi-selection past the threshold; `%` is replaced by the count. */
   selectedTemplate?: string
+  /** Stem's arrow on the menu (true), or Reka's arrow props laid over it. */
+  arrow?: boolean | Record<string, unknown>
 }>(), {
   ...stemScaleDefaults,
   multiple: true,
@@ -72,6 +74,7 @@ const props = withDefaults(defineProps<StemScaleProps & {
   contentClass: 'min-w-48',
   resetLabel: 'Reset',
   activeColor: 'neutral',
+  arrow: undefined,
 })
 
 // The scale props, inherited from a parent when not given (sm and a pill
@@ -330,6 +333,7 @@ const items = computed(() => {
       <SDropdownMenu
           v-model:open="open"
           v-bind="menuScale"
+          :arrow="arrow"
           :items="(items as any)"
           :content="{align: alignEnd && !inPanel ? 'end' as const : 'start' as const, sideOffset: 3, updatePositionStrategy: 'always' as const, reference: rootEl}"
           :ui="{

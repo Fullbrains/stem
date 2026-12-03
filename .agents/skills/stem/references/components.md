@@ -796,6 +796,7 @@ A dropdown filter: a chip, a menu of options and a reset button.
 | `alignEnd` | `boolean` | — | The menu aligned to the pill's end (inline in a bar only) |
 | `resetLabel` | `string` | `'Reset'` | The reset button's accessible name |
 | `selectedTemplate` | `string` | — (the chip's) | |
+| `arrow` | `boolean \| Record<string, unknown>` | — | Stem's arrow on the menu (see SDropdownMenu) |
 | `activeColor` | `SearchTintColor` | `'neutral'` | Chip and reset in this colour while filtering (a partial selection): a /10 ground (/15 on hover and open), the text in the 700 shade (800 for warning) in light mode and the 400 in dark, so it reads at WCAG AA. Neutral is the resting grey |
 
 **Models:** `v-model` (`Set<string>`), `v-model:open` (`boolean`). **Emits:** `update:modelValue: [value: Set<string>]`.
