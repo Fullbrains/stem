@@ -21,3 +21,13 @@ export function modalButtonHeight(size: StemSize, spaceY?: StemSpaceValue): numb
 export function modalButtonGap(size: StemSize, spaceY?: StemSpaceValue): string {
   return `${modalButtonHeight(size, spaceY) / 7}px`
 }
+
+/**
+ * Between an alert's buttons, beside the title and under the text alike: a
+ * little more air than in a modal's header, half as much again (3/14 of
+ * their height: sm 6px, md 7.7px) — an alert's actions are choices to tell
+ * apart, a header's a toolbar.
+ */
+export function alertButtonGap(size: StemSize, spaceY?: StemSpaceValue): string {
+  return `${modalButtonHeight(size, spaceY) * 3 / 14}px`
+}

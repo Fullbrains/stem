@@ -361,7 +361,7 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 
 - Colours `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`; variants `outline` (default), `soft`, `subtle`, `solid`.
 - sm: 12 × 16px padding, 8px radius. Its children inherit its size and type, not its space or radius.
-- Actions (from `actions`) and the X are SModalButtons of the alert's size with their own defaults (sm: 28px tall), a seventh of their height apart (sm: 4px), as in a modal's header. In `horizontal` their row is exactly the title's line and they are centred on it, so a one-line alert is no taller for them.
+- Actions (from `actions`) and the X are SModalButtons of the alert's size with their own defaults (sm: 28px tall), 3/14 of their height apart (sm: 6px; `alertButtonGap`, half as much again as a modal header's seventh). In `horizontal` their row is exactly the title's line and they are centred on it, so a one-line alert is no taller for them.
 - In the `#actions` slot bind `button` on a plain SModalButton and `primary` on the default action (primary, solid); each carries size, the `buttons` space and the solid tint.
 - On a solid alert the X and the soft actions take the tone's tint, a solid action the ground's opposite.
 - The description is a text step below the title, on lines of that step's icon plus 4px (sm alert: 12px on 16px lines).

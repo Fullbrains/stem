@@ -2,7 +2,7 @@
 import {stemScale, stemScaleVars, stemSizeStep, stemSpacePx, stemSpaceShift, stemSpaceStep, type StemScaleProps, type StemSize, type StemSizeValue, type StemSpaceValue, stemScaleDefaults} from '../theme/scale'
 import {alertActionsInset, alertClasses, alertSolidAction, type AlertColor, type AlertVariant} from '../theme/alert-colors'
 import {STEM_SCALE, useStemScale} from '../composables/useStemScale'
-import {modalButtonGap, modalButtonHeight} from '../theme/modal-button'
+import {alertButtonGap, modalButtonHeight} from '../theme/modal-button'
 import {useAppConfig} from '#imports'
 import {useLocale} from '@nuxt/ui/composables'
 import {computed, provide, useAttrs, useSlots} from 'vue'
@@ -96,7 +96,7 @@ const scaleStyle = computed(() => ({
   ...stemScaleVars(scale.value.size!, scale.value),
   '--s-alert-description-text': `${stemScale[descriptionSize.value].text}px`,
   '--s-alert-description-leading': `${stemScale[descriptionSize.value].icon + 4}px`,
-  '--s-alert-button-gap': modalButtonGap(buttonSize.value, props.buttons?.spaceY),
+  '--s-alert-button-gap': alertButtonGap(buttonSize.value, props.buttons?.spaceY),
   '--s-alert-button-h': `${modalButtonHeight(buttonSize.value, props.buttons?.spaceY)}px`,
 }))
 

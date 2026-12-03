@@ -24,7 +24,7 @@ export const alertSlots = {
   // A toast or a bare UAlert gets SAlert's sm defaults as classes (space-x
   // +2, space-y +4, roundness +1, the description a text step below, the
   // buttons a seventh of their height apart); SAlert's inline variables win.
-  root: 's-size-sm s-space-x-lg s-space-y-2xl s-roundness-md [--s-alert-description-text:12px] [--s-alert-description-leading:16px] [--s-alert-button-gap:4px] [--s-alert-button-h:28px] s-optical-label-auto s-corner px-(--s-px) py-(--s-py) gap-(--s-gap)',
+  root: 's-size-sm s-space-x-lg s-space-y-2xl s-roundness-md [--s-alert-description-text:12px] [--s-alert-description-leading:16px] [--s-alert-button-gap:6px] [--s-alert-button-h:28px] s-optical-label-auto s-corner px-(--s-px) py-(--s-py) gap-(--s-gap)',
   // The optical label trim on title and description, on the side of the
   // icon or avatar; `alone` without.
   wrapper: 'min-w-0 flex-1 flex flex-col text-(length:--s-text) ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=icon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=avatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)]',
