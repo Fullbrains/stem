@@ -488,7 +488,7 @@ Empty state: a glyph, a label, an optional description and an action.
 
 - The glyph is an illustration with a scale of its own: horizontal 16 / 20 / 24 / 28 / 32px, vertical 32 / 40 / 48 / 56 / 64px (xs … xl).
 - The gap is the size's (`--s-gap`); vertical is centred, and with a description the text block is at most `max-w-sm` wide.
-- Glyph and muted text are `--ui-text-muted`; a title over a description is `--ui-text`, medium.
+- Glyph and muted text are `--ui-text-muted`; a title over a description is `--ui-text`, semibold.
 
 ```vue
 <SEmpty label="No results"/>

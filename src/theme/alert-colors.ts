@@ -31,7 +31,7 @@ export const alertSlots = {
   // The avatar on the scale: twice the icon (sm: 32px), its initials at the
   // text's size.
   avatar: 'shrink-0 size-[calc(var(--s-icon-size)*2)] text-(length:--s-text)',
-  title: 'text-(length:--s-text) leading-(--s-icon-size) font-medium',
+  title: 'text-(length:--s-text) leading-(--s-icon-size) font-semibold',
   // The description's text on its own step (SAlert: a step below the
   // alert's, --s-alert-description-*); a toast or a bare UAlert keeps the
   // alert's.

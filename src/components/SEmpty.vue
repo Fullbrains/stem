@@ -100,7 +100,7 @@ const descriptionSize: Record<Size, string> = {
            class="text-(--ui-text-muted) shrink-0"/>
     <div v-if="description || $slots.description" class="flex flex-col gap-1"
          :class="orientation === 'vertical' ? 'items-center max-w-sm' : ''">
-      <div v-if="label || $slots.default" class="text-(length:--s-text) font-medium text-(--ui-text)">
+      <div v-if="label || $slots.default" class="text-(length:--s-text) font-semibold text-(--ui-text)">
         <slot>{{ label }}</slot>
       </div>
       <div :style="{fontSize: descriptionSize[size]}" class="text-(--ui-text-muted) text-pretty">
