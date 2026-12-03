@@ -62,6 +62,13 @@ const props = withDefaults(defineProps<StemScaleProps & {
    * ('-1' by default: sm alert, xs description, 12px on 16px lines).
    */
   descriptionTextSize?: StemSizeValue
+  /**
+   * Where the icon (or avatar) stands: `start`, beside the text (the
+   * default), or `top`, above it — on a row of its own, at its size, the
+   * text under it across the alert's whole width; the X and the horizontal
+   * actions stay in their corner, on the icon's row.
+   */
+  iconPosition?: 'start' | 'top'
   closeIcon?: string
   ui?: Record<string, string | undefined>
 }>(), {
@@ -69,6 +76,7 @@ const props = withDefaults(defineProps<StemScaleProps & {
   closeIcon: undefined,
   buttons: undefined,
   descriptionTextSize: '-1',
+  iconPosition: 'start',
   ...stemScaleDefaults,
   description: undefined,
   orientation: undefined,
@@ -162,9 +170,33 @@ const spread = computed(() => !!slots.default && props.orientation === 'horizont
 
 const hasIcon = computed(() => !!attrs.icon || !!attrs.avatar || !!slots.leading)
 
+// The icon above the text: only with an icon to put there.
+const iconTop = computed(() => props.iconPosition === 'top' && hasIcon.value)
+
+// `icon-position="top"`, as classes (literal, so Tailwind sees them). The
+// alert is a grid of two columns, the text's and the buttons': the icon on
+// the first row, at its own size (`icon-size` changes it), the text under
+// it across both columns with a bare side's label trim (no icon beside it
+// any more), the X and the horizontal actions on the first row of the
+// second column, where they always are.
+const topIcon = 'col-start-1 row-start-1'
+const topAvatar = 'col-start-1 row-start-1'
+const topWrapper = 'col-start-1 col-end-3 row-start-2 [[data-slot=icon]+&]:ms-[calc(var(--s-label-alone-start,0em)*-1)] [[data-slot=avatar]+&]:ms-[calc(var(--s-label-alone-start,0em)*-1)]'
+const topActions = 'col-start-2 row-start-1'
+
 // Grid cells, literal so Tailwind sees them: with an icon the text is the
-// second column and the actions the third; without, first and second.
-const cells = computed(() => hasIcon.value
+// second column and the actions the third; without, first and second; with
+// the icon on top it takes the first row, and every row moves down one.
+const cells = computed(() => iconTop.value
+  ? {
+      root: 'grid grid-cols-[minmax(0,1fr)_auto] gap-y-0 content-start',
+      icon: 'col-start-1 row-start-1 mb-(--s-gap)',
+      title: 'col-start-1 col-end-3 row-start-2',
+      actions: 'col-start-2 row-start-1',
+      description: 'col-start-1 col-end-3 row-start-3',
+      body: 'col-start-1 col-end-3',
+    }
+  : hasIcon.value
   ? {
       root: 'grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-0',
       icon: 'col-start-1 row-start-1',
@@ -194,7 +226,18 @@ const ui = computed(() => {
   const own = props.ui ?? {}
   if (!spread.value) {
     // Vertical unless told horizontal: UAlert's own default.
-    return {...own, actions: [props.orientation === 'horizontal' ? `${actionsClass} ${actionsGap}` : actionsGap, own.actions].filter(Boolean).join(' ')}
+    const actions = [props.orientation === 'horizontal' ? `${actionsClass} ${actionsGap}` : actionsGap, iconTop.value && topActions, own.actions].filter(Boolean).join(' ')
+    if (!iconTop.value) return {...own, actions}
+    return {
+      ...own,
+      actions,
+      // content-start: stretched by its own container, the rows stay
+      // together at the top instead of sharing the room left.
+      root: ['grid grid-cols-[minmax(0,1fr)_auto] content-start', own.root].filter(Boolean).join(' '),
+      icon: [topIcon, own.icon].filter(Boolean).join(' '),
+      avatar: [topAvatar, own.avatar].filter(Boolean).join(' '),
+      wrapper: [topWrapper, own.wrapper].filter(Boolean).join(' '),
+    }
   }
   const c = cells.value
   return {
@@ -213,6 +256,7 @@ const ui = computed(() => {
 const bodyClass = computed(() => {
   // A little air between the text and the content (the buttons, mostly).
   if (!spread.value) return 'mt-(--s-py)'
+  if (iconTop.value) return [cells.value.body, hasDescription.value ? 'row-start-4 mt-(--s-py)' : 'row-start-3 mt-(--s-py)']
   return [cells.value.body, hasDescription.value ? 'row-start-3 mt-(--s-py)' : 'row-start-2 mt-(--s-py)']
 })
 </script>

@@ -351,6 +351,7 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 | `closeIcon` | `string` | `appConfig.ui.icons.close`, else `i-ph-x` | |
 | `buttons` | `{size?, spaceX?, spaceY?}` | — | The scale of all the buttons at once (X, actions, slot params); each a step or a shift from its default |
 | `descriptionTextSize` | size or shift | `'-1'` | The description's text, from the alert's |
+| `iconPosition` | `'start' \| 'top'` | `'start'` | `top`: the icon or avatar on a row of its own above the text, at its size; the text under it across the whole width; the X and horizontal actions stay on the icon's row |
 | `ui` | `Record<string, string \| undefined>` | — | Classes per UAlert slot, merged with SAlert's own |
 
 **Emits:** `update:open: [value: boolean]` — `false` when the X is clicked.

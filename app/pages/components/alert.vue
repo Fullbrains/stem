@@ -28,6 +28,7 @@ const controls: ShowcaseControl[] = [
   {group: 'Contenuto', key: 'title', type: 'text', initial: 'Modifiche salvate', placeholder: 'nessuno'},
   {group: 'Contenuto', key: 'description', type: 'text', initial: 'Le vedranno tutti i membri del progetto.', placeholder: 'nessuna'},
   {group: 'Contenuto', key: 'icon', type: 'select', options: icons, initial: 'i-ph-info'},
+  {group: 'Contenuto', key: 'iconPosition', label: 'icon-position', type: 'select', options: ['start', 'top'], default: 'start'},
   {group: 'Contenuto', key: 'avatar', type: 'boolean', prop: false},
 
   {group: 'Azioni', key: 'actions', type: 'select', prop: false, default: 0, options: [
@@ -131,6 +132,25 @@ function showToast(extra: Record<string, unknown> = {}) {
             v-for="o in orientations"
             :key="o"
             v-bind="without(current, 'orientation')"
+            :orientation="o as any"
+            :actions="allActions"
+            :title="(current.title as string) || o"
+            close
+        />
+      </ShowcaseStage>
+    </ShowcaseSection>
+
+    <ShowcaseSection
+        title="Icona sopra"
+        description="icon-position top: l'icona su una riga sua, alla sua size (icon-size la cambia), il testo sotto a tutta larghezza. La X e le azioni orizzontali restano nell'angolo, sulla riga dell'icona."
+    >
+      <ShowcaseStage body-class="grid gap-4 p-8 lg:grid-cols-2">
+        <SAlert
+            v-for="o in orientations"
+            :key="o"
+            v-bind="without(current, 'orientation', 'iconPosition')"
+            icon-position="top"
+            :icon="(current.icon as string) || 'i-ph-info'"
             :orientation="o as any"
             :actions="allActions"
             :title="(current.title as string) || o"
