@@ -143,7 +143,7 @@ A scale for everything inside it. Renders one plain element carrying the scale's
 
 ## SCloseButton
 
-`SModalButton` with an X (`i-ph-x`): the close control of every Stem surface.
+`SModalButton` with the app's close icon (`appConfig.ui.icons.close`, else `i-ph-x`): the close control of every Stem surface.
 
 | Prop | Type | Default | Meaning |
 |------|------|---------|---------|

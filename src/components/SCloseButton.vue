@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {useLocale} from '@nuxt/ui/composables'
+import {useAppConfig} from '#imports'
 
 /**
- * The close button of Stem's surfaces: SModalButton with an X, the one
+ * The close button of Stem's surfaces: SModalButton with the app's close
+ * icon (`ui.icons.close`, Stem's X by default), the one
  * SModal shows in its header. Standalone so that every panel, drawer or
  * slideover closes with the same control.
  *
@@ -21,10 +23,13 @@ const props = defineProps<{
 }>()
 
 const {t} = useLocale()
+const appConfig = useAppConfig()
+
+const icon = computed(() => appConfig.ui?.icons?.close ?? 'i-ph-x')
 
 const ariaLabel = computed(() => props.label ?? t('modal.close'))
 </script>
 
 <template>
-  <SModalButton icon="i-ph-x" :aria-label="ariaLabel"/>
+  <SModalButton :icon="icon" :aria-label="ariaLabel"/>
 </template>

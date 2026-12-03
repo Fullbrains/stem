@@ -2,6 +2,7 @@
 import {stemScaleClasses, type StemScaleProps, type StemSize, type StemSizeValue, stemScaleDefaults} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
 import {computed, inject, ref, useSlots} from 'vue'
+import {useAppConfig} from '#imports'
 import {SEARCH_BAR_PANEL} from '../composables/searchBarContext'
 import {searchTintOf, type SearchTintColor} from '../theme/search-tint'
 
@@ -76,6 +77,10 @@ const props = withDefaults(defineProps<StemScaleProps & {
   activeColor: 'neutral',
   arrow: undefined,
 })
+
+// The reset's X: the app's close icon.
+const appConfig = useAppConfig()
+const closeIcon = computed(() => appConfig.ui?.icons?.close ?? 'i-ph-x')
 
 // The scale props, inherited from a parent when not given (sm and a pill
 // by default), forwarded to the chip and the menu.
@@ -441,7 +446,7 @@ const items = computed(() => {
             @click.stop.prevent="selectAll()"
         >
           <UIcon
-              name="i-ph-x"
+              :name="closeIcon"
               class="size-[calc(var(--s-icon-size)*0.75)] shrink-0"
           />
         </button>
