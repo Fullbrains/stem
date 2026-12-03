@@ -362,7 +362,7 @@ The label is `--s-gap` from the box less the `alone` trim. Primary is `bg-gray-8
 
 One source for an alert inline (UAlert) and an alert arriving as a toast (UToast).
 
-- `alertSlots.root`: `s-size-sm s-corner px-(--s-px) py-(--s-py) gap-(--s-gap)` — a bare UAlert or a toast is sm with the size's own space; SAlert sets the variables inline with its own defaults.
+- `alertSlots.root`: a bare UAlert or a toast gets SAlert's sm defaults as classes (`s-size-sm s-space-x-lg s-space-y-2xl s-roundness-md`, the description a text step below, `--s-alert-button-gap: 6px` between its buttons, `--s-alert-button-h: 28px`); SAlert sets the same variables inline from its props, and they win.
 - `title`: the scale's text, medium. `description`: `--s-alert-description-text` / `-leading` when set (SAlert), else the alert's text on lines of icon + 4px. `avatar`: twice the icon.
 - `actions`: bare `UButton`s (a toast's) are made pills of the alert's text with half the padding-y, through `[&>button:not([data-slot=close]):not(.s-control)]:…`; Stem controls are left alone. `close`: the same pill, iron tint.
 - `alertOrientation`: everything starts at the top (`items-start`); in `horizontal` the actions overhang the title's line (`-my-[calc(var(--s-py)/2)]`), in `vertical` they sit `mt-3` under the text.

@@ -218,8 +218,8 @@ const cells = computed(() => iconTop.value
 // however tall they are, they overhang it equally above and below, and a
 // one-line alert is no taller for them.
 const actionsClass = `my-0 h-(--s-icon-size) items-center content-center ${alertActionsInset}`
-// Between the buttons: a seventh of their height (sm: 4px), as in a
-// modal's header (modal-button.ts).
+// Between the buttons: 3/14 of their height (sm: 6px), half as much again
+// as in a modal's header (alertButtonGap, modal-button.ts).
 const actionsGap = 'gap-(--s-alert-button-gap)'
 
 const ui = computed(() => {
