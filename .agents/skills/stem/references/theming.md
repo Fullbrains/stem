@@ -16,15 +16,15 @@ How the theme of `@fullbrains/stem` is built: the scale, its CSS, the corners, t
 
 One table for every control with a `size` (`stemScale`, px):
 
-| size | text | icon (= line height) | space (padding, gap) | radius |
-|------|------|----------------------|----------------------|--------|
-| xs | 12 | 12 | 6 | 4 |
-| sm | 14 | 16 | 8 | 6 |
-| md | 16 | 20 | 10 | 8 |
-| lg | 18 | 24 | 12 | 10 |
-| xl | 20 | 28 | 14 | 12 |
+| size | text | icon (= line height) | space (padding, gap) | its step | radius |
+|------|------|----------------------|----------------------|----------|--------|
+| xs | 12 | 12 | 8 | `sm` | 5 |
+| sm | 14 | 16 | 8 | `sm` | 6 |
+| md | 16 | 20 | 8 | `sm` | 7 |
+| lg | 18 | 20 | 10 | `md` | 8 |
+| xl | 20 | 24 | 10 | `md` | 9 |
 
-The line height equals the icon, so text and icon share one row and a control is exactly `icon + 2 × padding-y` tall. Padding and gap are half the icon.
+The line height equals the icon, so text and icon share one row and a control is exactly `icon + 2 × padding-y` tall. The sizes are a zoom on the text: a control, with padding-y a step below the size's own, is twice its text tall. The icons stay where a 1px stroke stays sharp (md and lg share 20px), so the padding takes up the difference: each size has its own step of the space scale (`stemSizeSpace(size)`), not the one named after it, and that is where its shifts start. The px figures in this document are computed from the code, not measured on a rendered page.
 
 **The space scale** (`StemSpace`) runs past the sizes at both ends:
 
@@ -32,17 +32,17 @@ The line height equals the icon, so text and icon share one row and a control is
 |------|-----|-------|------|------|------|------|------|-------|-------|-------|-------|
 | px | 0 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 |
 
-`2xs` and `0` are for tighter controls, `2xl`–`5xl` for containers (an alert's or a modal's padding). There is no text, icon or radius step outside xs–xl.
+A token keeps its value at every size (`space="md"` is 10px). `2xs` and `0` are for tighter controls, `2xl`–`5xl` for containers (an alert's or a modal's padding). There is no text, icon or radius step outside xs–xl.
 
-**Default heights.** The numbers above are a control with the size's own space. Most controls default to space-y one step below (`useStemScale(props, {spaceY: '-1'})` in the wrapper); fields keep the size's own.
+**Default heights.** Most controls default to space-y one step below the size's own (`useStemScale(props, {spaceY: '-1'})` in the wrapper); fields keep the size's own, 4px taller.
 
 | | xs | sm | md | lg | xl |
 |--|----|----|----|----|----|
-| Button, badge, tab, checkbox / switch / radio row (`spaceY: '-1'`) | 20 | 28 | 36 | 44 | 52 |
-| Input, select, select menu, input menu, tags, colour picker, search bar, menu item (own space) | 24 | 32 | 40 | 48 | 56 |
-| Textarea padding-y (`spaceY: '+1'`) | 8 | 10 | 12 | 14 | 16 |
+| Button, badge, tab, checkbox / switch / radio row (`spaceY: '-1'`) | 24 | 28 | 32 | 36 | 40 |
+| Input, select, select menu, input menu, tags, colour picker, search bar, menu item (own space) | 28 | 32 | 36 | 40 | 44 |
+| Textarea padding-y (`spaceY: '+1'`) | 10 | 10 | 10 | 12 | 12 |
 
-These defaults live in the `S*` wrappers, not in the theme: a bare `UButton` gets the size's own space (md: 40px).
+These defaults live in the `S*` wrappers, not in the theme: a bare `UButton` gets the size's own space (md: 36px).
 
 ### `scale.ts`
 
@@ -50,20 +50,26 @@ These defaults live in the `S*` wrappers, not in the theme: a bare `UButton` get
 export type StemSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type StemSpace = 0 | '0' | '2xs' | StemSize | '2xl' | '3xl' | '4xl' | '5xl'
 export type StemSpaceShift = '+1' | … | '+6' | '-1' | … | '-6' | number
+export type StemSpaceValue = StemSpace | StemSpaceShift   // space, spaceX, spaceY
+export type StemSizeValue = StemSize | StemSpaceShift     // size, roundness
 export type StemOpticalLabel = 'auto' | 'always' | 'never'
 ```
+
+`StemScaleProps` is the ten scale props (`size`, `textSize`, `iconSize`, `space`, `spaceX`, `spaceY`, `roundness`, `rounded`, `opticalLabel`, `opticalPill`); `StemScaleResolved` the same once `useStemScale` has settled the shifts into steps.
 
 The types are written out as literals, not derived (`keyof typeof stemScale`, template types): Vue reads a prop's runtime type from its TS type and cannot resolve those.
 
 | Export | What it does |
 |--------|--------------|
-| `stemScale`, `stemSizes` | The table and its keys |
+| `stemScale`, `stemSizes` | The table (`{text, icon, space, step, radius}` per size) and its keys |
+| `stemSizeSpace(size)` | A size's own step of the space scale (md: `sm`) |
 | `stemScaleDefaults` | Every scale prop `undefined`, for `withDefaults`: an absent prop stays absent, so it can be inherited |
 | `stemSizeStep(from, by)`, `stemSpaceStep(from, by)` | A size / space `by` steps away, clamped to the scale |
 | `stemSpaceShift(v)` | The shift of a relative value in steps, `null` for an absolute one (a signed string or a non-zero number is a shift) |
 | `stemSpacePx(v)` | A space step in px |
 | `stemSizeClass(size)` | `s-size-{size}` |
 | `stemScaleClasses(props)` | The single-axis classes: `s-space-*`, `s-space-x-*`, `s-space-y-*`, `s-text-*`, `s-icon-*` (tokens only), `s-roundness-*`, `s-pill`, `s-pill-optical`, then always `s-optical-label-{mode}` and `s-control` |
+| `stemMenuClasses(props)` | The same less `s-pill` and `s-pill-optical`, for a floating menu's `content`: a rounded trigger keeps its menu a squircle |
 | `stemScaleStyle(props)` | `{'--s-icon-size': …}` for an `iconSize` that is not a token, else `undefined` |
 | `stemScaleVars(size, props)` | The whole scale as inline custom properties, for a root that cannot drop its size class (SAlert) |
 | `stemOpticalMode(v)` | The mode of `optical-label`; `false` → `never`, anything else unknown → `auto` |
@@ -124,7 +130,7 @@ Order matters: the single-axis classes come after `s-size-*` and `s-space-*` in 
 .s-pill-optical { --s-pill-optical: 0.08; }
 ```
 
-By default a pill has a squircle's padding: no compensation, its box is its layout box. The `optical-pill` scale prop (on a control, or on an `SScale` for all it holds) adds `s-pill-optical`. A pill's round ends take more of the corners than a squircle's, so the content would look closer to the edge: with it, `--s-pill-x` (8% of the height) is added to the horizontal padding and taken back as a negative margin-x (`mx-[calc(var(--s-pill-x,0px)*-1)]` in `sizes.ts`), so the layout box and the content stay where a squircle's would be and only the ends spill over the sides. Every sized root resets both variables, so a control inside a pill does not inherit them. SInputTags' tags read `--s-pill-optical` the same way.
+By default a pill has a squircle's padding: no compensation, its box is its layout box. The `optical-pill` scale prop (on a control, or on an `SScale` for all it holds) adds `s-pill-optical`. A pill's round ends take more of the corners than a squircle's, so the content would look closer to the edge: with it, `--s-pill-x` (8% of the height: 2.2px on an sm button, 3.2px on an xl one) is added to the horizontal padding and taken back as a negative margin-x (`mx-[calc(var(--s-pill-x,0px)*-1)]` in `sizes.ts`), so the layout box and the content stay where a squircle's would be and only the ends spill over the sides. Every sized root resets both variables, so a control inside a pill does not inherit them. SInputTags' tags read `--s-pill-optical` the same way.
 
 A negative margin widens only a box whose content sets its width. For a full-width pill use `s-pill-full` instead of `w-full`; on a squircle it is plain `w-full`.
 
@@ -167,7 +173,7 @@ Size variants built on the scale, shared by the themes.
 
 ### One-line input text (`singleLineText`)
 
-A button places its label at `(height − text box) / 2` rounded **down** to the screen's pixel; an `<input>` centres its text itself and rounds **up**. Where that half is not on a pixel (sm 7.25, lg 12.75) the input's text sat lower than a button's. So the input gets no centring to do:
+A button places its label at `(height − text box) / 2` rounded **down** to the screen's pixel; an `<input>` centres its text itself and rounds **up**. Where that half is not on a pixel (with Vimana's 1.25em line: sm 7.25, lg 8.75) the input's text sat lower than a button's. So the input gets no centring to do:
 
 ```ts
 export const singleLineText = 's-line-text py-0! supports-[padding:round(down,1lh,1px)]:leading-[normal]! supports-[padding:round(down,1lh,1px)]:pt-(--s-line-top)! supports-[padding:round(down,1lh,1px)]:pb-(--s-line-bottom)!'
@@ -228,11 +234,12 @@ export const stemColors = {
 | Palette | Role | Light (`colors-theme.css`) | Dark (`colors.css`, `.dark`) |
 |---------|------|----------------------------|-------------------------------|
 | `stem` | primary | tar, a custom oklch ramp (hue 244) | zinc |
-| `iron` | secondary, UI surfaces, borders, rings | cool grey, hue 248 | zinc |
+| `iron` | secondary, UI surfaces, borders, rings | one cool grey: hue 248 at every step, slate's lightness, chroma a twentieth of the way to white (to black below the middle) | zinc |
 | `muto` | neutral, text | gray | zinc |
 | `smut` | muted text | a cool grey in 25-step increments, 50 … 950 (hue 241) | the same values |
 
 - `colors-theme.css` is an `@theme static` block: it registers the palettes with Tailwind. It is not loaded at runtime: the module prepends it to Nuxt UI's generated `ui.css`.
+- Light `iron` runs from `oklch(0.981 0.0015 248)` (50) through `oklch(0.549 0.0226 248)` (500) to `oklch(0.129 0.0065 248)` (950): every step reads as the same tint diluted, so a surface and its hover, a step apart, do not seem to change hue.
 - `colors.css` is runtime CSS: under `.dark` it redeclares `stem`, `iron` and `muto` 50–950, all three with the same zinc values.
 - `base.css` sets the semantic variables: `--ui-border` (iron-500 at 20%), and in light mode `--ui-text: gray-800` and `--ui-text-muted: smut-525`; in dark `--ui-text-muted: smut-400`. The two muted greys are the lightest (darkest, in dark) that keep 4.5:1 on the background and on elevated surfaces.
 
@@ -258,7 +265,7 @@ export const stemColors = {
 ### `button.ts`
 
 - `base`: `cursor-pointer select-none s-corner transition duration-300 font-normal`, disabled at 30% opacity, a 2px focus-visible outline.
-- `label`: `[overflow-x:clip]! [overflow-y:visible]!` — the line is as tall as the icon and shorter than the text's box at xs and sm; clipped on both axes, descenders lost their bottoms.
+- `label`: `min-w-0 [overflow-x:clip]! [overflow-y:visible]!` — the line is as tall as the icon and shorter than the text's box at xs and sm; clipped on both axes, descenders lost their bottoms. `min-w-0` lets a button narrower than its label truncate it.
 - `variants.size`: `sizes`. `defaultVariants`: primary, solid, md.
 - Icon only (Nuxt UI's `square`) keeps the size's padding instead of Nuxt UI's smaller one:
 
@@ -266,13 +273,13 @@ export const stemColors = {
   {square: true, class: {base: '[--s-pill-sq:min(var(--s-pill-x,0px),max(0px,calc((var(--s-px)-var(--s-py))*1000)))] px-[calc(var(--s-px)+var(--s-pill-sq))]! py-(--s-py)! mx-[calc(var(--s-pill-sq)*-1)]!'}},
   ```
 
-  `--s-pill-sq` is `--s-pill-x` where padding-x is above padding-y, else 0: an icon-only pill wider than tall is compensated as a label is, a circle is not and stays a circle.
-- The label trim per side, from UButton's own `leading` / `trailing` variants (`stemLabelShift`). SButton draws its leading icon itself and sets that side in the wrapper.
+  `--s-pill-sq` is `--s-pill-x` where padding-x is above padding-y, else 0: with `optical-pill`, an icon-only pill wider than tall is compensated as a label is, a circle is not and stays a circle.
+- The label trim per side, from UButton's own `leading` / `trailing` variants (`stemLabelShift`). SButton draws its leading icon itself (or the caller's `leading` slot) and sets that side in the wrapper.
 - Colour compounds: primary, neutral, secondary and error solid; soft and ghost for the three greys; subtle.
 
 ### `badge.ts`
 
-`base: 's-corner font-normal'`, `variants.size: sizes` — a badge is a button's box. The label trim is decided by its siblings (`[[data-slot=leadingIcon]+&]:…`, `[&:has(+[data-slot=trailingIcon])]:…`). Icon only: `px-(--s-px)! py-(--s-py)! mx-0!`. Colour compounds: solid (primary, neutral, secondary, error), outline (primary, neutral), soft, subtle; no hover states. The pill is SBadge's default, not the theme's.
+`base: 's-corner font-normal'`, `variants.size: sizes` — a badge is a button's box. The label is `min-w-0`, clipped along the line only as a button's; its trim is decided by its siblings (`[[data-slot=leadingIcon]+&]:…`, `[[data-slot=leadingAvatar]+&]:…`, `[&:has(+[data-slot=trailingIcon])]:…`). Icon only: `px-(--s-px)! py-(--s-py)! mx-0!`. Colour compounds: solid (primary, neutral, secondary, error), outline (primary, neutral), soft, subtle; no hover states. The pill is SBadge's default, not the theme's.
 
 ### `input-commons.ts`
 
@@ -297,7 +304,7 @@ Shared by input, textarea, select, selectMenu, inputMenu and (partly) inputTags.
 ### `select-commons.ts`, `select.ts`, `select-menu.ts`, `input-menu.ts`
 
 - `select` and `selectMenu` are the same config: the trigger is the root, so its sizes are `sizes` + the icon edges (`ps` / `pe` one padding from the edge) + `menuItemSizes`. `base` adds `cursor-pointer`.
-- `inputMenu` has a root around the field: `fieldSizes` + `menuItemSizes`, with the input's height and one-line rule.
+- `inputMenu` has a root around the field: `fieldSizes` + `menuItemSizes`, with the input's height and one-line rule. With `multiple` the field holds tags as `inputTags` does (`tagSlots`, `tagSize`, `tagPy`, `tagGap` on its `tagsItem*` slots): the height becomes a minimum (`h-auto min-h-[…]`), the padding-y is the field's less `--s-tag-py`, and the one-line rule is undone.
 - `selectOutlineHover`: a faint ground on hover for the outline variant.
 - `selectOpenRing`: open or focused, the trigger looks like a focused input (`focus:` and `data-[state=open]:` ring and halo).
 - `selectLabelCompounds`: the trim on `value` and `placeholder` — the chevron's side always, the start by a leading icon or alone.
@@ -318,7 +325,8 @@ export const menuItemHighlight = 'data-highlighted:not-data-disabled:bg-elevated
 ```
 
 - The menu floats in a portal, out of the trigger's reach, so the size class goes on `content` itself (`menuItemSizes[size].content`), and the wrappers add the single-axis classes there.
-- Per size, `item`, `label` and `empty` get `text-(length:--s-text) leading-(--s-icon-size) px-(--s-px) py-(--s-py) gap-(--s-gap)`; item icons are `stemScaleIcon`.
+- Per size, `item`, `label` and `empty` get `text-(length:--s-text) leading-(--s-icon-size) px-(--s-px) py-(--s-py) gap-(--s-gap)`; item icons are `stemScaleIcon`. An item is as tall as a field of the size (md: 36px).
+- `itemLabel` carries the label trim: `alone` on both sides, the icon's side after a leading icon or avatar. A group `label` starts at the padding less the `alone` trim.
 - The menu's corners are the item's plus the group padding (`s-corner-outer`, 4px): items and menu are concentric.
 - The highlight is the item's own background, a squircle; Nuxt UI's `::before` is hidden (it can only be plainly rounded).
 
@@ -330,10 +338,13 @@ export const menuItemHighlight = 'data-highlighted:not-data-disabled:bg-elevated
 
 The field is an input whose focus is on the inner input, so every `focus-visible:` of `baseCompoundVariants` is remapped to `has-focus-visible:` on the container.
 
-- A tag (`item`) is a soft pill: `rounded-full ring-0 font-normal bg-iron-400/20 text-muto-800 dark:text-muto-200`, with the field's text, icon size, padding-x and gap.
-- Its padding-y is `--s-tag-py`, two steps below the size (xs 0, sm 4, md 6, lg 8, xl 10px); the field takes the same off its own (`py-[calc(var(--s-py)-var(--s-tag-py,0px))]!`), so it is as tall with tags as without. SInputTags overrides the variable from its space.
-- The delete X is a circle at the pill's round end: `--s-tag-x` is its icon (8 / 12 / 16 / 20 / 24px), `--s-tag-x-pad` its padding (2px at xs, else 4px), shrunk (`--s-tag-xp`) when the tag is too short for it.
-- The typing input is `w-0 min-w-[4ch]`: it takes the space left on the row instead of wrapping onto a new one.
+- A tag (`tagSlots.item`) is a soft pill: `rounded-full ring-0 font-normal bg-iron-400/20 text-muto-800 dark:text-muto-200`, with the field's text, icon size, padding-x and gap. Its text carries the trim of a label with an icon on its right.
+- Its padding-y is `--s-tag-py` (`tagPy`, per size): two steps below the size's own step, 4px at xs, sm and md, 6px at lg and xl (md: a 28px tag in a 36px field). The field takes the same off its own (`py-[calc(var(--s-py)-var(--s-tag-py,0px))]!`), so it is as tall with tags as without. SInputTags overrides the variable from its space (0px at `xs` and below, `sm` 4, `md` 6, `lg` 8, `xl` 10).
+- `tagGap`: tags are a seventh of their height apart (`gap-[calc((var(--s-icon-size)+2*var(--s-tag-py,0px))/7)]`; md 4px), as a row of pills, not the field's gap.
+- The delete X is a circle at the pill's round end: `--s-tag-x` is its icon (8 / 12 / 16 / 20 / 20px), `--s-tag-x-pad` its padding (2px at xs, else 4px), shrunk (`--s-tag-xp`) when the tag is too short for it. It has a negative margin-y, so it never makes the tag taller.
+- With `optical-pill` a tag takes the compensation on its start: `--s-pill-optical` of its height more padding, given back as a negative margin.
+- The typing input is `w-0 min-w-[4ch]`, as tall as a tag: it takes the space left on the row instead of wrapping onto a new one.
+- `tagPy`, `tagSize`, `tagGap` and `tagSlots` are exported from the file for `input-menu.ts` (`multiple`).
 
 ### `tabs.ts`
 
@@ -343,7 +354,7 @@ variants: {variant: {pill: {list: 's-corner-outer p-(--s-inset)', indicator: 's-
 ```
 
 - A trigger is a button's box: `text-(length:--s-text) leading-(--s-icon-size) px-[calc(var(--s-px)+var(--s-pill-x,0px))] py-(--s-py) gap-(--s-gap)`. The size class and the pill's negative margin go on `root`.
-- The pill list wraps the triggers with a 2px inset on every side; the indicator is inset by the same (`inset-y-(--s-inset)!`, `inset-x-` when vertical), so the active tab is concentric with the list.
+- The pill list wraps the triggers with a 2px inset on every side (md: a 32px tab in a 36px list); the indicator is inset by the same (`inset-y-(--s-inset)!`, `inset-x-` when vertical), so the active tab is concentric with the list.
 - Primary: indicator `bg-gray-800 dark:bg-stem-100`; the active pill's text is `white` / `stem-900`, the active link's `gray-800` / `stem-100`.
 
 ### `checkbox.ts`, `radio-group.ts`, `switch.ts`
@@ -362,11 +373,12 @@ The label is `--s-gap` from the box less the `alone` trim. Primary is `bg-gray-8
 
 One source for an alert inline (UAlert) and an alert arriving as a toast (UToast).
 
-- `alertSlots.root`: a bare UAlert or a toast gets SAlert's sm defaults as classes (`s-size-sm s-space-x-lg s-space-y-2xl s-roundness-md`, the description a text step below, `--s-alert-button-gap: 6px` between its buttons, `--s-alert-button-h: 28px`); SAlert sets the same variables inline from its props, and they win.
-- `title`: the scale's text, medium. `description`: `--s-alert-description-text` / `-leading` when set (SAlert), else the alert's text on lines of icon + 4px. `avatar`: twice the icon.
-- `actions`: bare `UButton`s (a toast's) are made pills of the alert's text with half the padding-y, through `[&>button:not([data-slot=close]):not(.s-control)]:…`; Stem controls are left alone. `close`: the same pill, iron tint.
-- `alertOrientation`: everything starts at the top (`items-start`); in `horizontal` the actions overhang the title's line (`-my-[calc(var(--s-py)/2)]`), in `vertical` they sit `mt-3` under the text.
-- `tones`: per colour (`primary`, `secondary`, `neutral`, `info`, `success`, `warning`, `error`) the icon colour, the tint, the ring, the solid ground and text, and the close pill and solid action on a solid ground.
+- `alertSlots.root`: a bare UAlert or a toast gets SAlert's sm defaults as classes: `s-size-sm s-space-x-lg s-space-y-2xl s-roundness-md` (12 × 16px padding, 7px radius), `--s-alert-description-text: 12px` on `--s-alert-description-leading: 16px` lines, `--s-alert-button-gap: 6px` and `--s-alert-button-h: 28px`. SAlert sets the same variables inline from its props (`stemScaleVars`), and they win.
+- `title`: the scale's text, medium. `description`: `--s-alert-description-text` / `-leading` when set, else the alert's text on lines of icon + 4px. `avatar`: twice the icon (sm: 32px).
+- `actions`: `flex flex-wrap gap-(--s-gap)`. Bare `UButton`s (a toast's) are made SModalButtons sm whatever size they ask for (14px text, 16px icon, 6px padding-y, padding-x a seventh of the height more, 8px gap, 28px tall, pills), through `[&>button:not([data-slot=close]):not(.s-control)]:…`; Stem controls are left alone. `close`: the same pill, 36 × 28, iron tint.
+- The gap between the buttons: SAlert puts `gap-(--s-alert-button-gap)` on `ui.actions` (3/14 of their height; sm 6px). The theme's own `actions` slot keeps `gap-(--s-gap)`, so in a toast or a bare UAlert they are the alert's gap apart (12px).
+- `alertOrientation`: everything starts at the top (`items-start`); in `horizontal` the actions overhang the title's line by half of what they are taller (`-my-[calc((var(--s-alert-button-h)-var(--s-icon-size))/2)]`) and take `alertActionsInset`, a negative margin-end that puts the X as far from the right edge as from the top; in `vertical` they sit `mt-3` under the text.
+- `tones`: per colour (`primary`, `secondary`, `neutral`, `info`, `success`, `warning`, `error`) the icon colour, the tint, the ring, the solid ground and text, and the close pill and solid action on a solid ground. `info`, `success`, `warning` and `error` read the theme's colours (`--ui-color-info-700`…), so they follow `stemColors` or an app's own.
 - `alertClasses(color, variant)` returns the slot classes:
 
   | variant | root |
@@ -379,7 +391,27 @@ One source for an alert inline (UAlert) and an alert arriving as a toast (UToast
   The tint is a gradient laid over the opaque surface: a toast floats over content and must not let it through. Text stays the default colour on outline, soft and subtle.
 - `alertSolidAction(color)`: a solid action's classes on a solid alert (the ground's opposite).
 - `alert.ts`: `slots: alertSlots`, one compound variant per colour × variant, `defaultVariants: {variant: 'outline'}`.
-- `toast.ts`: the `outline` alert with `shadow-lg dark:shadow-black/40`, per colour. UToast has no `variant` prop: pass `ui: alertClasses(color, variant)` to `toast.add()` for another look.
+- `toast.ts`: the `outline` alert with `shadow-lg dark:shadow-black/40`, per colour; its `wrapper` is `w-0 flex-1 flex flex-col` and its actions do not wrap. UToast has no `variant` prop: pass `ui: alertClasses(color, variant)` to `toast.add()` for another look.
+
+### `modal-button.ts`
+
+The numbers of a row of SModalButtons, for the containers that lay them out (not a Nuxt UI override).
+
+| Export | What it returns |
+|--------|-----------------|
+| `modalButtonHeight(size, spaceY?)` | An SModalButton's height in px: the size's icon plus twice its padding-y, a step below the size's own unless `spaceY` says otherwise (a step, or a shift over that default). xs … xl: 24, 28, 32, 36, 40 |
+| `modalButtonGap(size, spaceY?)` | A seventh of that height, as a px string: between a modal header's buttons (sm 4px, md 4.6px) |
+| `alertButtonGap(size, spaceY?)` | 3/14 of that height: between an alert's buttons (sm 6px, md 6.9px) |
+
+SModalHeader sets the gap and `--s-modal-button-h` inline; SAlert sets `--s-alert-button-gap` and `--s-alert-button-h`.
+
+### `embedded.ts`
+
+`embeddedBase`: the classes of an `embedded` field (SInput, STextarea, SSelectMenu, SInputTags), all with `!` since the scale's padding and height come from compound variants: `p-0! min-h-0! h-auto! rounded-none! ring-0! shadow-none! bg-transparent! text-[length:inherit]! leading-[inherit]!`, and a `supports-[padding:round(down,1lh,1px)]:` pair that undoes the one-line rule's padding and line height. `embeddedUi(ui, on)` returns the given `ui` with `embeddedBase` laid before its own `base` when `on`, else the `ui` as it is. Both are exported from the package.
+
+### `search-tint.ts`
+
+The colour an SSearchFilter wears while it filters (`activeColor`), and an SSearchChip's `color`. `SearchTintColor` is `'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'`; `searchTint[color]` is `{rest, open}`, written out whole with `!` over SButton's grey soft: a `/10` ground (`/15` on hover, and in `open`), the text in the colour's 700 shade in light mode (800 for warning) and its 400 in dark, so it reads at WCAG AA. Neutral has no entry: `searchTintOf(color)` returns `null` for it and for no colour, and the chip keeps the grey soft.
 
 ### `popover.ts`
 
@@ -390,7 +422,7 @@ arrow: 'fill-(--ui-bg) stroke-black/10 dark:stroke-white/10',
 
 ### `slideover.ts`
 
-- `overlay`: `fixed inset-0 bg-neutral-800/90 backdrop-blur-sm`. `content`: `p-0 divide-y-0 s-corner [--s-radius:12px]` (SModal sets its own radius inline). `body`: `p-0 sm:p-0`.
+- `overlay`: `fixed inset-0 bg-neutral-800/90 backdrop-blur-sm`. `content`: `p-0 divide-y-0 s-corner [--s-radius:12px]` (SModal sets its own radius inline: twice the size's, md 14px). `body`: `p-0 sm:p-0`. `header`, `footer`: `flex-shrink-0`.
 - Motion reads `--s-sheet-duration` (500ms) and `--s-sheet-ease` from `base.css`, so a scrim or a handover timed on the sheet can read them too. `side: 'top'` slides softly from the bottom below sm and from the top from sm; `side: 'bottom'` from the bottom at every width; the overlay fades on the same clock. Keyframes (`slide-soft-from-top`, `-to-top`, `-from-bottom`, `-to-bottom`: 30px and opacity) are in `animations.css`.
 
 ### `avatar.ts`, `form-field.ts`, `field-group.ts`
@@ -412,7 +444,7 @@ Not a Nuxt UI override: a colour × variant lookup for containers that must look
 }
 ```
 
-In dark mode the 1px ring is white at 10% and the shadows are deeper. Used by `popover` (`s-corner`, 10px) and by every menu through `menuItemSlots.content` (`s-corner-outer`: the item's radius + 4px). The tooltip has no Stem theme.
+In dark mode the 1px ring is white at 10% and the shadows are deeper. Used by `popover` (`s-corner`, 10px) and by every menu through `menuItemSlots.content` (`s-corner-outer`: the item's radius + 4px; md 11px). The tooltip has no Stem theme. A menu takes its trigger's scale but never the pill (`stemMenuClasses`): a chip in a search bar or a pill select opens a squircle menu.
 
 **The arrow** (`src/arrow-shape.ts`, `src/arrow.ts`, `SArrow.vue`):
 
@@ -441,7 +473,7 @@ Imports `animations.css`, `colors.css`, `corner-shape.css`, `scale.css` and `scr
 
 ## Icons
 
-`stemIcons` maps Nuxt UI's icon tokens to Phosphor (`i-ph-*`): `close: 'i-ph-x'`, `check: 'i-ph-check-bold'`, `chevronDown: 'i-ph-caret-down'`, `loading: 'i-ph-circle-notch'`, `search: 'i-ph-magnifying-glass'`… It becomes `appConfig.ui.icons`. Icons are sized by the scale (`--s-icon-size`), in px: 12, 16, 20, 24, 28.
+`stemIcons` maps Nuxt UI's icon tokens to Phosphor (`i-ph-*`): `close: 'i-ph-x'`, `check: 'i-ph-check-bold'`, `chevronDown: 'i-ph-caret-down'`, `loading: 'i-ph-circle-notch'`, `search: 'i-ph-magnifying-glass'`… It becomes `appConfig.ui.icons`. Icons are sized by the scale (`--s-icon-size`), in px: 12, 16, 20, 20, 24.
 
 ## Module internals
 

@@ -19,10 +19,11 @@ Every sized Stem component takes these (`StemScaleProps`, `src/theme/scale.ts`).
 | `roundness` | `StemSize` or a shift | Squircle radius |
 | `rounded` | `boolean` | Pill: round ends, never a squircle |
 | `opticalLabel` | `'auto' \| 'always' \| 'never'` | Label trim beside an icon (`auto` when absent; the old boolean reads `true` → `auto`, `false` → `never`) |
+| `opticalPill` | `boolean` | A pill's optical compensation: 8% of its height more padding-x, given back as a negative margin-x. Off when absent |
 
 All default to `undefined`: an absent prop stays absent and can be inherited.
 
-**Values.** Space steps in px: `0` 0, `2xs` 4, `xs` 6, `sm` 8, `md` 10, `lg` 12, `xl` 14, `2xl` 16, `3xl` 18, `4xl` 20, `5xl` 22. A **shift** is a signed string (`'-1'`, `'+2'`, up to ±6) or a non-zero number (`:space-y="-1"`): that many steps from the value the component would have otherwise, clamped at the ends of the scale. `0` is always the absolute "none".
+**Values.** Per size (`stemScale`): text 12 / 14 / 16 / 18 / 20px, icon 12 / 16 / 20 / 20 / 24px, radius 5 / 6 / 7 / 8 / 9px, and the size's own step of the space scale (`stemSizeSpace`): `sm` (8px) at xs, sm and md, `md` (10px) at lg and xl. Space steps in px: `0` 0, `2xs` 4, `xs` 6, `sm` 8, `md` 10, `lg` 12, `xl` 14, `2xl` 16, `3xl` 18, `4xl` 20, `5xl` 22; a token keeps its value at every size. A **shift** is a signed string (`'-1'`, `'+2'`, up to ±6) or a non-zero number (`:space-y="-1"`): that many steps from the value the component would have otherwise, clamped at the ends of the scale. `0` is always the absolute "none".
 
 **Resolution** (`useStemScale`), per prop:
 
@@ -31,7 +32,9 @@ All default to `undefined`: an absent prop stays absent and can be inherited.
 3. else the component's default (table below);
 4. else nothing: Nuxt UI's own default applies (`md`, or a `UFieldGroup`'s size).
 
-An absolute value replaces what is below it; a shift moves it. A component's default shift is applied over what it inherits; an absolute default stands only where nothing came down (and a shift that came down moves it). A shift with no base left settles from `md` (`size`), from the size's own space (`space*`), from the size's own radius (`roundness`). On each axis `space` is applied first, then `spaceX` / `spaceY` over it. A shift on a container reaches its children still a shift, so each child moves from its own size.
+**A `size` of its own cuts the rest.** A component given a `size` (absolute, or a shift from its parent's size) takes nothing else from above: text, icon, space, roundness, `rounded` and the optical props start again from its size and its own defaults. A default size (SModalButton's sm) is not its own: it stands only where nothing came down, and a shift that came down moves it.
+
+An absolute value replaces what is below it; a shift moves it. **A value set on the component replaces its default on that axis**: a button's default is `spaceY: '-1'`, so `space-y="-1"` written on it changes nothing and `"-2"` is one step tighter. Without a value of its own, a component's default shift is applied over what it inherits (under `<SScale space-y="-1">` a button is two steps below its size's own). A shift with no base left settles from `md` (`size`), from the size's own step of the space scale (`space*`), from the size's own radius (`roundness`). On each axis `space` is applied first, then `spaceX` / `spaceY` over it. A shift on a container reaches its children still a shift, so each child moves from its own size.
 
 Only components pass a scale down (provide/inject): a plain `<div>` cannot. Use `<SScale>`.
 
@@ -39,23 +42,23 @@ Only components pass a scale down (provide/inject): a plain `<div>` cannot. Use 
 
 | Component | `size` | Other defaults | Result at the default size |
 |-----------|--------|----------------|----------------------------|
-| SButton | — (md) | `spaceY: '-1'` | 10 × 8px padding, 36px tall |
-| SBadge | — (md) | `rounded`, `spaceY: '-1'` | pill, 36px tall (sm: 28px) |
+| SButton | — (md) | `spaceY: '-1'` | 8 × 6px padding, 32px tall |
+| SBadge | — (md) | `rounded`, `spaceY: '-1'` | pill, 32px tall (sm: 28px) |
 | SModalButton, SCloseButton | sm | `spaceY: '-1'`, padding-x `py + height / 7`, soft, `rounded` | 10 × 6px, 28px tall (icon only 36 × 28) |
-| SInput, SSelect, SSelectMenu, SInputMenu, SInputTags | — (md) | none | 40px tall |
-| STextarea | — (md) | `spaceY: '+1'` | 12px padding-y |
-| SDropdownMenu | — (md) | none | items 40px tall |
-| STabs, SCheckbox, SSwitch, SRadioGroup | — (md) | `spaceY: '-1'` | tab / row 36px tall |
-| SAlert | sm | `spaceX: '+2'`, `spaceY: '+4'`, `roundness: '+1'` | 12 × 16px padding, 8px radius |
-| SHint | xs | none | 12px text and icon |
+| SInput, SSelect, SSelectMenu, SInputMenu, SInputTags | — (md) | none | 36px tall |
+| STextarea | — (md) | `spaceY: '+1'` | 10px padding-y |
+| SDropdownMenu | — (md) | none | items 36px tall |
+| STabs, SCheckbox, SSwitch, SRadioGroup | — (md) | `spaceY: '-1'` | tab / row 32px tall |
+| SAlert | sm | `spaceX: '+2'`, `spaceY: '+4'`, `roundness: '+1'` | 12 × 16px padding, 7px radius |
+| SLabel, SHint | xs | none | 12px text and icon, 8px gap |
 | SEmpty | md | none | |
 | SColorPicker | sm | none | 32px tall |
-| SSearchBar | md (sm with `compact`) | `rounded` | 40px tall |
+| SSearchBar | md (sm with `compact`) | `rounded` | 36px tall |
 | SSearchChip | sm | `rounded`, `spaceX: '-1'`; in a bar also `spaceY: '-2'` (`'-1'` at xs) | 6px padding-x, 28px tall |
 | SSearchFilter | sm | `rounded`, `spaceX: '-1'` | |
 | SSearchOrder | sm | `rounded` | |
 
-A control is `icon + 2 × padding-y` tall: md is 20 + 2 × 8 = 36px with `spaceY: '-1'`, 20 + 2 × 10 = 40px without.
+A control is `icon + 2 × padding-y` tall. With `spaceY: '-1'` it is twice its text: 24 / 28 / 32 / 36 / 40px (md: 20 + 2 × 6); with the size's own space, as a field, 4px more: 28 / 32 / 36 / 40 / 44px (md: 20 + 2 × 8). The px figures in this document are computed from the code, not measured on a rendered page.
 
 ```vue
 <SButton size="sm" label="Save" icon="i-ph-floppy-disk"/>      <!-- 28px -->
@@ -78,6 +81,7 @@ A scale for everything inside it. Renders one plain element carrying the scale's
 
 - Nested SScales override one another prop by prop.
 - `<SScale size="-1">` makes an SButton sm and an SModalButton xs: the shift reaches each child and moves its own default.
+- `<SScale optical-pill>` turns the pill's optical compensation on for every pill inside.
 - The element gets `s-size-{size}` (when a size is resolved), the single-axis classes, `s-optical-label-*` and `s-control`.
 
 ## SButton
@@ -99,12 +103,13 @@ A scale for everything inside it. Renders one plain element carrying the scale's
 
 **Emits:** `click: [e: MouseEvent]` — not while `loading`, and not when `onConfirm` is set.
 
-**Slots:** `leading` (replaces icon and spinner), `default` (label content; not rendered with `square`), `trailing`.
+**Slots:** `leading` (replaces icon and spinner; counts as an icon for the label trim: an avatar), `default` (label content, wrapped in a truncating label span; not rendered with `square`), `trailing`.
 
 **Passes through:** every other `UButton` prop and attribute (`color`, `variant`, `to`, `disabled`, `type`, `block`, `class`…).
 
-- Without a label it keeps padding-x and padding-y, so it is wider than tall (md: 40 × 36). `square` makes it 1:1 (md: 36 × 36); with `rounded`, a circle. Unlike UButton's `square`, it never turns on by itself.
+- Without a label it keeps padding-x and padding-y, so it is wider than tall (md: 36 × 32). `square` makes it 1:1 (md: 32 × 32); with `rounded`, a circle. Unlike UButton's `square`, it never turns on by itself.
 - `square` drops the trailing icon and the caret, hides `label` and sets it as `aria-label`.
+- The label can shrink (`min-w-0`): in a button narrower than its text it truncates, clipped along the line only, so descenders are not cut.
 - The icon's wrapper animates its width, so an icon or a spinner arriving does not jump.
 - With `onConfirm` the click's propagation is stopped before the dialog opens.
 
@@ -124,12 +129,12 @@ A scale for everything inside it. Renders one plain element carrying the scale's
 | Prop | Type | Default | Meaning |
 |------|------|---------|---------|
 | `size` | size or shift | `'sm'` (inherited first) | |
-| `space`, `spaceX`, `spaceY` | space or shift | `spaceY: '-1'` | Given by the caller they win, or shift it further when relative |
+| `space`, `spaceX`, `spaceY` | space or shift | `spaceY: '-1'` | Given by the caller they replace the default; a shift moves from what it inherits, else from the size's own (`'-1'` is the default) |
 
 **Passes through:** every other SButton prop and event (`label`, `icon`, `caret`, `color`, `variant`, `loading`, `to`, `text-size`, `icon-size`…); a `variant` given by the caller wins over soft. It forwards no slots: use `label` and `icon`.
 
-- sm: 10 × 6px, 28px tall; padding-x is padding-y plus a seventh of the height at every size (md 13 × 8px, 46 × 36 icon only), unless `space`/`space-x` is given. Icon only, pass `aria-label`.
-- It resolves size and space itself and hands SButton absolute values.
+- sm: 10 × 6px, 28px tall; padding-x is padding-y plus a seventh of the height at every size (md 10.6 × 6px, 32px tall, 41 × 32 icon only; lg 13.1 × 8px, 46 × 36), unless `space`/`space-x` is given or inherited. The gap stays the size's own. Icon only, pass `aria-label`.
+- It resolves the whole scale itself and hands it to SButton (size, space, text, icon, roundness, the optical props): the SButton has a size of its own and inherits nothing by itself.
 
 ```vue
 <SModalButton label="Remove" icon="i-ph-trash"/>
@@ -189,6 +194,7 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 
 - A pill by default; `:rounded="false"` for a squircle. A parent SScale's `rounded` wins over the default.
 - sm: 6px padding-y, 28px tall; `space-y="sm"` gives the size's own (32px). No caret.
+- The label is clipped along the line only (`overflow-x: clip`), so descenders are not cut.
 
 ```vue
 <SBadge label="Draft" icon="i-ph-file" size="sm"/>
@@ -199,9 +205,14 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 
 `UInput` on the scale.
 
-**Props:** the scale props only (no default shift). **Slots, events, other props:** all `UInput`'s, passed through (`inheritAttrs: false`, every slot forwarded with its params).
+| Prop | Type | Default | Meaning |
+|------|------|---------|---------|
+| scale props | | none | |
+| `embedded` | `boolean` | `false` | Inside a box that is not its own (see *Embedded fields*) |
 
-- md is 40px tall: a step taller than a button, whose space-y is a step below.
+**Slots, events, other props:** all `UInput`'s, passed through (`inheritAttrs: false`, every slot forwarded with its params). **Exposes:** `inputRef`, the `<input>` itself, as UInput does.
+
+- md is 36px tall: 4px taller than a button, whose space-y is a step below.
 - Border and focus are drawn as an inset ring and an outer shadow: neither changes the field's size.
 - The text is placed as a button's label (see `singleLineText` in `theming.md`).
 
@@ -210,13 +221,21 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 <SInput v-model="q" size="sm" variant="soft" trailing-icon="i-ph-magnifying-glass"/>
 ```
 
+### Embedded fields
+
+`embedded` on SInput, STextarea, SSelectMenu (its trigger) and SInputTags: a field set inside something that already draws the box (a form cell, a note card, a toolbar). The wrapper passes `variant="none"` and lays `embeddedBase` under the caller's `ui.base`: no border, background, ring, radius, padding nor height of its own, and the font size and line height of what holds it. A select menu's panel keeps the scale. `embeddedBase` and `embeddedUi(ui, on)` are exported for a bare Nuxt UI field that must sit in a box the same way.
+
+```vue
+<td class="px-3 py-2 text-sm"><SInput v-model="row.name" embedded class="w-full"/></td>
+```
+
 ## STextarea
 
 `UTextarea` on the scale.
 
-**Props:** the scale props only (default `spaceY: '+1'`). Everything else is `UTextarea`'s, passed through with every slot.
+**Props:** the scale props (default `spaceY: '+1'`) and `embedded` (`boolean`, default `false`; see *Embedded fields*). Everything else is `UTextarea`'s, passed through with every slot. **Exposes:** `textareaRef` and `autoResize()`, as UTextarea does.
 
-- md: 12px padding-y, 10px padding-x.
+- md: 10px padding-y, 8px padding-x (lg and xl: 12 × 10px).
 - Leading and trailing icons sit at the top, one padding-y from the edge.
 
 ```vue
@@ -227,11 +246,12 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 
 `USelect`, `USelectMenu` and `UInputMenu` on the scale: the trigger and the menu's items.
 
-**Props:** the scale props only (no default shift). Everything else passes through with every slot.
+**Props:** the scale props only (no default shift); SSelectMenu also takes `embedded` (`boolean`, default `false`: the trigger only, see *Embedded fields*). Everything else passes through with every slot.
 
-- The trigger is as tall as an SInput (md: 40px); the items are controls of the same size.
-- The menu floats in a portal, out of reach of the trigger's classes: the scale classes are added to `ui.content` as well (a `ui.content` given by the caller is kept).
+- The trigger is as tall as an SInput (md: 36px); the items are controls of the same size.
+- The menu floats in a portal, out of reach of the trigger's classes: the scale classes are added to `ui.content` as well (`stemMenuClasses`; a `ui.content` given by the caller is kept). The menu never takes the pill: a `rounded` trigger opens a squircle menu.
 - An `iconSize` given as a CSS length is set inline on the trigger only; the menu takes tokens.
+- SInputMenu with `multiple` holds its tags as SInputTags does (the same pills, a seventh of their height apart); the field's height becomes a minimum, as tall with tags as without. The tags' padding-y there follows the size only, not `space-y`.
 
 ```vue
 <SSelect v-model="status" :items="['Todo', 'Done']" placeholder="Status"/>
@@ -243,11 +263,12 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 
 `UInputTags` on the scale.
 
-**Props:** the scale props only. Everything else is `UInputTags`'s, passed through with every slot.
+**Props:** the scale props and `embedded` (`boolean`, default `false`; see *Embedded fields*). Everything else is `UInputTags`'s, passed through with every slot. **Exposes:** `inputRef`, as UInputTags does.
 
-- A tag is a soft pill with the field's text, icon size, padding-x and gap; its padding-y is two steps below the field's (sm: 4px, a 24px tag in a 32px field).
+- A tag is a soft pill with the field's text, icon size, padding-x and gap; its padding-y is two steps below the field's (md: 4px, a 28px tag in a 36px field; sm: 24 in 32).
 - The field gives that padding-y back, so it is as tall with tags as without.
-- The wrapper sets `--s-tag-py` from `spaceY ?? space ?? size` (0px at xs and below, sm 4, md 6, lg 8, xl 10); steps above xl have no entry and keep the size's own.
+- Tags are a seventh of their height apart (md: 4px, sm: 3.4px), not the field's gap.
+- The wrapper sets `--s-tag-py` from `spaceY ?? space ?? the size's own step` (0px at `xs` and below, `sm` 4, `md` 6, `lg` 8, `xl` 10); steps above xl have no entry and keep the theme's per-size value (4px at xs, sm and md, 6px at lg and xl), which is also what a field without a resolved size gets.
 
 ```vue
 <SInputTags v-model="tags" placeholder="Add a tag"/>
@@ -260,7 +281,7 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 **Props:** the scale props only (default `spaceY: '-1'`). Everything else passes through with every slot.
 
 - Box, track and dot are as big as the size's icon (md: 20px); the switch's track is 1.75 times as wide.
-- The row has the size's text, gap and padding-y, no padding-x: md is 36px tall, as a button.
+- The row has the size's text, gap and padding-y, no padding-x: md is 32px tall, as a button.
 - Radio options side by side are a padding-x apart.
 
 ```vue
@@ -271,19 +292,29 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 
 ## SDropdownMenu
 
-`UDropdownMenu` on the scale: its items are controls of the size.
+`UDropdownMenu` on the scale: its items are controls of the size. Below `sm` it is a sheet from the bottom instead.
 
 | Prop | Type | Default | Meaning |
 |------|------|---------|---------|
 | scale props | | none | For the items |
 | `arrow` | `boolean \| Record<string, unknown>` | — | `true`: Stem's arrow; an object is Reka's arrow props laid over it |
 | `content` | `Record<string, unknown>` | — | Reka's content props; with an arrow, `arrowPadding: 16` is added unless given |
+| `items` | `DropdownMenuItem[] \| DropdownMenuItem[][]` | `[]` | The dropdown's and the sheet's |
+| `sheet` | `boolean` | `true` | A sheet on a phone (`usePhone`); `false`: the dropdown everywhere |
+| `title` | `string` | — | The sheet's title (the dropdown has none) |
+| `description` | `string` | — | Under the sheet's title |
+| `open` | `boolean` | `undefined` | Controlled state (`v-model:open`); given without a listener, it holds the menu as it is |
+| `defaultOpen` | `boolean` | `false` | |
 
-**Passes through:** every other `UDropdownMenu` prop, event and slot (`items`, `v-model:open`, item slots…).
+**Emits:** `update:open: [value: boolean]`.
 
-- The scale classes go on `ui.content` (the menu is in a portal); the trigger is whatever the default slot holds and is not touched.
-- An item is as tall as an input of the size (md: 40px): the menu has no space-y shift of its own.
+**Passes through:** every other `UDropdownMenu` prop, event and slot (item slots, `content-top`…), to the dropdown only.
+
+- The scale classes go on `ui.content` (the menu is in a portal; `stemMenuClasses`, so never the pill); the trigger is whatever the default slot holds and is not touched.
+- An item is as tall as an input of the size (md: 36px): the menu has no space-y shift of its own.
 - Only scale tokens reach the menu: an `iconSize` given as a CSS length is not applied.
+- The sheet is an SModal (compact header with its line, no footer) that draws its rows itself, 56px tall, from the same `items`: commands (`onSelect`), links (`to`, `href`), checkboxes (`checked`, `onUpdateChecked`, a tick when on), `label` headings, `separator`s, groups, `color: 'error'`, `disabled`, `icon` or `avatar`, `description`; an item's `children` follow it, set in, under the item as a heading. Choosing a row closes the sheet. Without a `title` it has no header, only a close button at the top right. The named slots and the scale props do not reach it.
+- `usePhone` is false on the server and until mounted: the dropdown renders first, the sheet takes over on a phone.
 
 ```vue
 <SDropdownMenu :items="items" arrow size="sm">
@@ -299,10 +330,13 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 |------|------|---------|---------|
 | `arrow` | `boolean \| Record<string, unknown>` | — | `true`: Stem's arrow; an object is Reka's arrow props laid over it |
 | `content` | `Record<string, unknown>` | — | Reka's content props; with an arrow, `arrowPadding: 16` is added unless given |
+| `disabled` | `boolean` | — | STooltip only: off |
+| `touch` | `boolean` | — | STooltip only: on without a hovering pointer too |
 
 **Passes through:** every other prop, event and slot.
 
-- Without `arrow` they are the Nuxt UI components as themed.
+- Without `arrow` SPopover is the Nuxt UI component as themed.
+- STooltip is off where the primary pointer does not hover (`useHoverPointer`: a phone, a tablet used with a finger), whatever the width: there a tooltip would open on the tap that already does the thing. It is off on the server and until mounted too. `touch` keeps it on.
 - A bare Nuxt UI overlay takes the same arrow as `:arrow="stemArrow"`.
 
 ```vue
@@ -329,9 +363,9 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 
 **Props:** the scale props only (default `spaceY: '-1'`). Everything else passes through with every slot.
 
-- A tab has a button's text, icon, padding, height and squircle (md: 36px). The pill list wraps the tabs with a 2px inset, so it is 4px taller and concentric with the active tab.
+- A tab has a button's text, icon, padding, height and squircle (md: 32px). The pill list wraps the tabs with a 2px inset, so it is 4px taller and concentric with the active tab.
 - `rounded` makes the list and the tabs pills.
-- An item's `badge` becomes a soft badge (`{variant: 'soft', …}`; the item's own badge props win), a size below the tab's (`ui.trailingBadgeSize`, unless given), a pill, with space-x and space-y a step below that size's. Its padding-y comes back as a negative margin, so a tab with a badge is as tall as one without. In the active tab its text takes the tab's colour.
+- An item's `badge` becomes a soft badge (`{variant: 'soft', …}`; the item's own badge props win), a size below the tab's (`ui.trailingBadgeSize`, unless given), a pill, with space-x and space-y a step below that size's own (md tab: an sm badge, 6px padding). Its padding-y comes back as a negative margin, so a tab with a badge is as tall as one without. In the active tab its text takes the tab's colour.
 
 ```vue
 <STabs v-model="tab" :items="[{label: 'All', value: 'all', badge: 12}, {label: 'Mine', value: 'mine'}]"/>
@@ -356,14 +390,14 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 
 **Emits:** `update:open: [value: boolean]` — `false` when the X is clicked.
 
-**Slots:** `default` (content under the description), `actions` (params `{button, primary}`), `close`, `description`; every other UAlert slot (`leading`, `title`) is forwarded.
+**Slots:** `default` (content under the description; params `{button, primary, tint}`), `actions` (params `{button, primary}`), `close`, `description`; every other UAlert slot (`leading`, `title`) is forwarded.
 
 **Passes through:** every other `UAlert` prop (`title`, `icon`, `avatar`, `color`, `variant`, `actions`…).
 
-- Colours `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error`; variants `outline` (default), `soft`, `subtle`, `solid`.
-- sm: 12 × 16px padding, 8px radius. Its children inherit its size and type, not its space or radius.
+- Colours `neutral`, `primary`, `secondary`, `info`, `success`, `warning`, `error` (the last four are the theme's own colours); variants `outline` (default), `soft`, `subtle`, `solid`.
+- sm: 12 × 16px padding, 7px radius. Its children inherit its size and type, not its space or radius.
 - Actions (from `actions`) and the X are SModalButtons of the alert's size with their own defaults (sm: 28px tall), 3/14 of their height apart (sm: 6px; `alertButtonGap`, half as much again as a modal header's seventh). In `horizontal` their row is exactly the title's line and they are centred on it, so a one-line alert is no taller for them.
-- In the `#actions` slot bind `button` on a plain SModalButton and `primary` on the default action (primary, solid); each carries size, the `buttons` space and the solid tint.
+- In the `#actions` slot bind `button` on a plain SModalButton and `primary` on the default action (primary, solid); each carries size, the `buttons` space and the solid tint. The default slot gets the same two and `tint`: the class a soft control takes on this alert (on a solid one the grey ground would vanish; `undefined` otherwise), for a control of another size than the actions'.
 - On a solid alert the X and the soft actions take the tone's tint, a solid action the ground's opposite.
 - The description is a text step below the title, on lines of that step's icon plus 4px (sm alert: 12px on 16px lines).
 - With `orientation="horizontal"` and a default slot the alert is laid out as a grid and the slot spans the text's and the actions' columns; otherwise the slot stays under the description in the text's column.
@@ -383,7 +417,7 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 </SAlert>
 ```
 
-A toast has no such slot: its `description` takes a render function. `UToast` has no `variant` either: pass `ui: alertClasses(color, variant)` to `toast.add()`.
+A toast has no such slot: its `description` takes a render function. `UToast` has no `variant` either: pass `ui: alertClasses(color, variant)` to `toast.add()`. Toasts and bare `UAlert`s are sm, with SAlert's sm defaults as theme classes (same padding, radius and description; see `alert-colors.ts` in `theming.md`).
 
 ## SLabel
 
@@ -392,6 +426,7 @@ An icon and a text on the Stem scale: a date, a duration, a count, the meta line
 | Prop | Type | Default | Meaning |
 |------|------|---------|---------|
 | scale props | | `size: 'xs'` | `spaceX` is the gap |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'xs'` (inherited first) | |
 | `icon` | `string` | — | |
 | `label` | `string` | — | Or the default slot |
 | `color` | `'muted' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'danger'` | — | None: the text colour of what holds it |
@@ -399,10 +434,18 @@ An icon and a text on the Stem scale: a date, a duration, a count, the meta line
 | `trailing` | `boolean` | `false` | The icon after the text |
 | `wrap` | `boolean` | `false` | On as many lines as it needs, the icon on the first; otherwise one line, truncated |
 
+**Slots:** `default` (the text, instead of `label`).
+
 Exported: `labelColors` (each colour's text class and hint icon), types `LabelColor`, `LabelSize`.
 
-- Inline (`inline-flex`), no padding or margin of its own; the text is trimmed by the letter's air on the icon's side.
-- The lines are as tall as the size's icon whatever `icon-size` says.
+- Inline (`inline-flex`; a block-level `flex` with `wrap`), no padding or margin of its own; the text is trimmed by the letter's air on the icon's side.
+- The lines are as tall as the size's icon (`--s-label-line`) whatever `icon-size` says: a bigger or smaller icon stays centred on the first line.
+- `primary` is the default text colour, `muted` the muted one; `info`, `success`, `warning` and `danger` are the theme's info, success, warning and error (their 700 shade in light mode, 600 for danger).
+
+```vue
+<SLabel icon="i-ph-calendar-blank" label="12 May"/>
+<SLabel icon="i-ph-clock" color="muted" size="sm" trailing>3 min</SLabel>
+```
 
 ## SHint
 
@@ -418,8 +461,8 @@ One small line telling where a rule applies: an SLabel as a `<p>` that wraps, in
 **Slots:** `default` (the text). Types `HintColor`, `HintSize` are exported.
 
 - A `<p>` with no padding or margin of its own.
-- The icon sits on the first line. `iconSize` changes the icon alone: the lines stay as tall as the size's icon (`--s-hint-line`) and the icon stays centred on the first one.
-- `info` is sky, not the theme's info.
+- The icon sits on the first line. `iconSize` changes the icon alone: the lines stay as tall as the size's icon (`--s-label-line`) and the icon stays centred on the first one.
+- The colours are SLabel's: `info` is the theme's info (sky with `stemColors`).
 
 ```vue
 <SHint>You can save it in many folders at once.</SHint>
@@ -435,7 +478,7 @@ Empty state: a glyph, a label, an optional description and an action.
 | scale props | | `size: 'md'` | Text and gap; `iconSize` sets the glyph (a token: that size's icon; or a CSS length) |
 | `label` | `string` | — | Alone, a muted line; with a description, the title |
 | `description` | `string` | — | The line under the title, a text step below, muted |
-| `icon` | `string` | `i-ph-empty-light` (vertical), `i-ph-empty` (horizontal) | |
+| `icon` | `string \| false` | `i-ph-empty-light` (vertical), `i-ph-empty` (horizontal) | Another glyph; `false` for none (the spinner still shows while loading) |
 | `loading` | `boolean` | — | An SSpinner of the glyph's size instead of the icon |
 | `stroke` | `number` | `1` | The spinner's stroke |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | |
@@ -502,7 +545,7 @@ A sheet built on `USlideover`, with a header, a body and a footer.
 
 | Prop | Type | Default | Meaning |
 |------|------|---------|---------|
-| scale props | | none | Passed to everything inside; the padding is three steps above the size's space |
+| scale props | | none | Passed to everything inside; the padding is four steps above the size's own space |
 | `title`, `description`, `icon` | `string` | — | The header's (`description` is sanitized HTML) |
 | `side` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'top'` | |
 | `width` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' … '7xl' \| 'full' \| number` | `'xl'` | A Tailwind `max-w-*` step, `full`, or pixels |
@@ -519,17 +562,18 @@ A sheet built on `USlideover`, with a header, a body and a footer.
 | `open` | `boolean` | `undefined` | Controlled state (`v-model:open`) |
 | `defaultOpen` | `boolean` | — | |
 | `ui` | `Partial<Record<'content' \| 'header' \| 'body' \| 'footer', string>>` | — | Classes added to the slideover's own |
+| `content` | `Record<string, unknown>` | — | USlideover's `content` (Reka's DialogContent props and events, as `onOpenAutoFocus`), laid under the modal's own: its `style` is merged, and keeps the width, the radius and `--s-modal-p` |
 
 **Emits:** `close`, `update:open: [value: boolean]` (closing emits both).
 
 **Slots:** `default` (the trigger; optional), `title`, `description`, `actions` (header buttons beside the X), `after-header`, `body`, `footer` (params `{button, primary}`).
 
-- Padding, all around header, body and footer: md 16px (sm 14, lg 18). It is on the panel as `--s-modal-p`: the body is padded already; `after-header` content adds its own (`px-(--s-modal-p)`). `ui.body: 'p-0 sm:p-0'` for a body that runs edge to edge.
+- Padding, all around header, body and footer: 16px at xs, sm and md, 18px at lg and xl; a `space` given on the modal replaces it. It is on the panel as `--s-modal-p`: the body is padded already; `after-header` content adds its own (`px-(--s-modal-p)`). `ui.body: 'p-0 sm:p-0'` for a body that runs edge to edge.
 - Without `v-model:open` it opens by itself: from its default slot (the trigger) or with `default-open`.
-- The panel's radius is twice the size's (md: 16px, before the squircle factor).
+- The panel's radius is twice the size's (md: 14px, before the squircle factor).
 - With `side="top"` (default) it slides from the bottom below sm, where it is a bottom sheet with square lower corners, and from the top from sm.
 - The header's title is a text step above the modal's size (md: 18px; the size's own when compact), semibold; the description a step below, muted.
-- Header buttons are the modal's size by default, or `header-buttons` (`{size, spaceX, spaceY}`, a step or a shift each); `#actions` content inherits it. They sit at the top, centred on a row as tall as the title's line.
+- Header buttons are the modal's size by default, or `header-buttons` (`{size, spaceX, spaceY}`, a step or a shift each: `:header-buttons="{size: '-1'}"` for a size below); `#actions` content inherits it. They sit at the top, centred on a row as tall as the title's line, as far from the right edge as from the top. In an md modal the X is 41 × 32.
 - Footer buttons: see SModalFooter.
 
 ```vue
@@ -555,10 +599,12 @@ The modal's header. Used by SModal; reads the scale from its parent (it takes no
 | `closeable` | `boolean` | `true` | Shows an SCloseButton |
 | `disabled` | `boolean` | `false` | Disables the close button |
 | `wrap` | `boolean` | — | The title on as many lines as it needs |
+| `buttons` | `{size?, spaceX?, spaceY?}` | — | The scale of the close and the actions at once: `size` (the modal's by default; a size or a shift from it), `spaceX`, `spaceY` |
 
 **Emits:** `close`. **Slots:** `title`, `description`, `actions`.
 
-- The actions and the close sit in an `SScale` of the buttons' size, a seventh of their height apart (md modal: md buttons, 5px).
+- The actions and the close sit in an `SScale` of the buttons' size, a seventh of their height apart (`modalButtonGap`; md modal: md buttons, 32px tall, 4.6px), the modal's padding from the text.
+- Their row is as tall as the title's line (1.25 × the title's text) and they overhang it equally above and below, so the header is no taller for them.
 
 ## SModalFooter
 
@@ -569,10 +615,10 @@ The modal's footer. Used by SModal; reads the scale from its parent.
 | `separator` | `boolean` | `true` | A line above |
 | `buttons` | `{size?, spaceX?, spaceY?}` | — | Each a step or a shift, replacing the default (size: the modal's; spaceX: `'+1'`; spaceY: a button's own) |
 
-**Slots:** `default`, with params `{button, primary}`: `button` is `{size, spaceX, variant: 'soft'}`, `primary` is `{size, spaceX, color: 'primary', variant: 'solid'}`.
+**Slots:** `default`, with params `{button, primary}`: `button` is `{size, spaceX, variant: 'soft'}`, `primary` is `{size, spaceX, color: 'primary', variant: 'solid'}`; both carry `spaceY` when `buttons.spaceY` is given.
 
-- Buttons bound to them are SButtons of the modal's size, md: 12 × 8px, 36px tall.
-- The gap between its children is four steps below its padding (md: 8px).
+- Buttons bound to them are SButtons of the modal's size, md: 10 × 6px, 32px tall.
+- Its padding is the modal's (md: 16px); the gap between its children is four steps below it (md: 8px, lg: 10px).
 - Other Stem controls inside inherit the modal's size and type, with their own space.
 
 ## SConfirmModal
@@ -681,9 +727,9 @@ A search field that holds filter chips and collapses them into a funnel panel wh
 
 **Slots:** `filters` (inline; moved into the panel when collapsed), `more` (always in the panel), `trailing` (always visible, after the filters).
 
-- md is 40px tall, as an input; a pill unless `:rounded="false"`. Border and focus are inset rings, as an input's.
+- md is 36px tall, as an input; a pill unless `:rounded="false"`. Border and focus are inset rings, as an input's.
 - The funnel button shows when the filters are collapsed or `#more` has content; it opens a panel under the row.
-- It passes its size and type to what it holds, not its space. Chips in the row take the bar's size and tighten (space-y two steps below: 32px in a 40px bar, 24 in 32); chips in the panel do not, and their menus open from the chip's left edge. Chips in the row are 4px apart and 4px from the bar's right edge.
+- It passes its size and type to what it holds, not its space. Chips in the row take the bar's size and tighten (space-y two steps below: 28px in a 36px bar, 24 in 32; one step at xs, 24 in 28); chips in the panel do not, and their menus open from the chip's left edge. Chips in the row are 4px apart and 4px from the bar's right edge.
 - The clear button shows while there is text.
 
 ```vue
@@ -762,6 +808,7 @@ A dropdown filter: a chip, a menu of options and a reset button.
 - The reset (X) shows on a partial multiple selection and animates its width; the menu is anchored to the whole pill, so it does not move.
 - Without its label text (an `icon` or the `chip` slot, while filtering) the chip shows the label in a tooltip.
 - Attributes land on the root pill (`inheritAttrs: false`).
+- The menu is an SDropdownMenu with the chip's scale, never its pill. Below `sm` it is therefore SDropdownMenu's sheet, which draws its own rows: the options with their icons and ticks, without the counts and the `item` / `leading` slots, and it closes on each choice. SSearchOrder's menu does the same.
 
 ```vue
 <SSearchFilter v-model="status" label="Status" :counts="{active: 12, done: 5}"
@@ -802,9 +849,9 @@ function useStemScale(
 ): ComputedRef<StemScaleResolved>
 ```
 
-Resolves a component's scale props as described in *The scale props*: own prop, else the injected parent's, else `defaults`, with shifts settled into steps. With `{provide: true}` it provides what it layered (shifts with no base kept as shifts) to its children under `STEM_SCALE`. `defaults` may use getters to stay reactive.
+Resolves a component's scale props as described in *The scale props*: own prop, else the injected parent's (nothing but the size, when `props.size` is set), else `defaults`, with shifts settled into steps. With `{provide: true}` it provides what it layered (shifts with no base kept as shifts) to its children under `STEM_SCALE`. `defaults` may use getters to stay reactive.
 
-Also exported from the file: `STEM_SCALE` (`InjectionKey<ComputedRef<StemScaleProps>>`) and `stemScaleKeys`. A container that passes only part of its scale provides its own value:
+Also exported from the file: `STEM_SCALE` (`InjectionKey<ComputedRef<StemScaleProps>>`) and `stemScaleKeys` (the ten scale props). A container that passes only part of its scale provides its own value:
 
 ```ts
 const scale = useStemScale(props, {size: 'sm', spaceY: '-1'})
@@ -839,15 +886,42 @@ await alert({title: 'Error', message: 'Something went wrong', icon: 'i-ph-warnin
 
 Opens an `SAlertModal`; a string is the `message`. Resolves when it closes.
 
+### useHoverPointer
+
+```ts
+function useHoverPointer(): Ref<boolean>
+```
+
+Whether the primary pointer hovers and is precise (`(hover: hover) and (pointer: fine)`): a mouse or a trackpad, not a finger. False on the server and until mounted; follows the media query afterwards. STooltip reads it.
+
+### usePhone
+
+```ts
+function usePhone(): Ref<boolean>
+```
+
+Whether the window is narrower than the theme's `sm` breakpoint, where SModal is a sheet from the bottom. Read from `--breakpoint-sm` on the root element (40rem if the theme has none). False on the server and until mounted. SDropdownMenu reads it.
+
 ### searchBarContext
 
 `SEARCH_BAR_COMPACT` (`InjectionKey<Ref<boolean>>`, true in an sm or xs bar) and `SEARCH_BAR_PANEL` (`InjectionKey<boolean>`, true inside the funnel panel): what SSearchBar provides to the chips in its slots.
 
 ## Package exports
 
-`@fullbrains/stem` exports the theme (`stem`, `stemColors`, `stemIcons`), the scale helpers (`stemScale`, `stemSizes`, `stemScaleClasses`, `stemScaleStyle`, `stemScaleVars`, `stemSpaceStep`, types `StemSize`, `StemSpace`, `StemScaleProps`), `alertClasses`, `alertColors`, `alertVariants`, `inputContainerClasses`, `inputIconColors`, the arrow (`stemArrow`, `stemArrowProps`, `arrowShape`, `STEM_ARROW_SHAPE`, `STEM_ARROW_PADDING`), `useConfirmModal`, `useAlertModal`, `STEM_ICON_LOADER` and these components: SModal, SModalHeader, SModalFooter, SBadge, SButton, SInput, STextarea, SSelect, SSelectMenu, SInputMenu, SInputTags, SDropdownMenu, STabs, SCheckbox, SSwitch, SRadioGroup, SCloseButton, SConfirmModal, SAlertModal, SSpinner, SIcon, SSearchBar, SSearchChip, SSearchFilter, SSearchOrder, SEmpty, SHint, SColorPicker, SScrollArea, SPopover, STooltip.
+`@fullbrains/stem` (`src/index.ts`) exports:
 
-SAlert, SArrow, SCopyButton, SModalButton, SScale and `useStemScale` (with `STEM_SCALE`, `stemScaleKeys`) are exported from `src/index.ts` too.
+- the theme: `stem`, `stemColors`, `stemIcons`;
+- the scale helpers: `stemScale`, `stemSizes`, `stemScaleClasses`, `stemMenuClasses`, `stemScaleStyle`, `stemScaleVars`, `stemSpaceStep`, types `StemSize`, `StemSpace`, `StemSpaceValue`, `StemSizeValue`, `StemScaleProps`;
+- the alert classes: `alertClasses`, `alertColors`, `alertVariants`, types `AlertColor`, `AlertVariant`;
+- the input container: `inputContainerClasses`, `inputIconColors`, types `InputColor`, `InputVariant`, `ContainerClasses`;
+- the embedded field: `embeddedBase`, `embeddedUi`;
+- the arrow: `stemArrow`, `stemArrowProps`, `arrowShape`, `STEM_ARROW_SHAPE`, `STEM_ARROW_PADDING`;
+- all 37 components: SModal, SModalHeader, SModalFooter, SModalButton, SCloseButton, SConfirmModal, SAlertModal, SButton, SCopyButton, SBadge, SInput, STextarea, SSelect, SSelectMenu, SInputMenu, SInputTags, SDropdownMenu, SPopover, STooltip, SArrow, STabs, SCheckbox, SSwitch, SRadioGroup, SAlert, SLabel, SHint, SEmpty, SSpinner, SIcon, SColorPicker, SScrollArea, SScale, SSearchBar, SSearchChip, SSearchFilter, SSearchOrder;
+- `labelColors` and the types `LabelColor`, `LabelSize`, `HintColor`, `HintSize`, `SSearchFilterOption`, `SSearchFilterGroup`, `SearchTintColor`;
+- the composables: `useConfirmModal`, `useAlertModal`, `useStemScale` (with `STEM_SCALE`, `stemScaleKeys`), `useHoverPointer`, `usePhone`;
+- the icon loader: `STEM_ICON_LOADER`, type `StemIconLoader`.
+
+`@fullbrains/stem/theme` (`src/theme/index.ts`) exports `stem`, the alert classes and the same scale helpers, plus `stemScaleDefaults`, `stemLabelShift` and the type `StemOpticalLabel`. `stemSizeSpace`, `stemSizeStep`, `stemSpacePx`, `modalButtonHeight`, `modalButtonGap`, `alertButtonGap` and `searchTint` are internal: neither entry exports them.
 
 Subpaths: `@fullbrains/stem/nuxt`, `/standalone`, `/theme`, `/icon-loader`, `/components/SIcon`, `/components/SSpinner`.
 
@@ -856,3 +930,4 @@ Subpaths: `@fullbrains/stem/nuxt`, `/standalone`, `/theme`, `/icon-loader`, `/co
 - `compact` on SButton and SBadge → `space`, `space-x`, `space-y` (a step or a shift).
 - `disc` on SButton → `square` with `rounded`.
 - SModal `size` as the panel's width → `width`; `size` is now the scale.
+- The pill's optical compensation by default → `optical-pill` (2.0.0: off unless asked for).
