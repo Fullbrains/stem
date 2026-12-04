@@ -18,13 +18,21 @@
 /* Nested corners. A surface wrapped around controls (a menu around its items,
    a tab list around its triggers) is rounder by the gap between them; a part
    inside a control (a tab's indicator) is squarer by it. --s-inset is that gap:
-   4px by default (a menu's group padding), 2px in the tabs. */
+   4px by default (a menu's group padding), 2px in the tabs. The gap is added
+   as it is, never scaled by --s-squircle-radius: only so are the two corners
+   concentric (sm: items 9.6px, their menu 13.6px). */
 .s-corner-outer {
     border-radius: calc(var(--s-radius) + var(--s-inset, 4px));
 }
 
 .s-corner-inner {
     border-radius: max(0px, calc(var(--s-radius) - var(--s-inset, 4px)));
+}
+
+/* Half the size's corner: a box that is a part on its own, with no control
+   around it to be concentric with (a checkbox's box). */
+.s-corner-half {
+    border-radius: calc(var(--s-radius) / 2);
 }
 
 @supports (corner-shape: squircle) {
@@ -35,12 +43,17 @@
     }
 
     .s-corner-outer {
-        border-radius: calc((var(--s-radius) + var(--s-inset, 4px)) * var(--s-squircle-radius));
+        border-radius: calc(var(--s-radius) * var(--s-squircle-radius) + var(--s-inset, 4px));
         corner-shape: var(--s-corner-shape, superellipse(var(--s-squircle)));
     }
 
     .s-corner-inner {
-        border-radius: calc(max(0px, var(--s-radius) - var(--s-inset, 4px)) * var(--s-squircle-radius));
+        border-radius: max(0px, calc(var(--s-radius) * var(--s-squircle-radius) - var(--s-inset, 4px)));
+        corner-shape: var(--s-corner-shape, superellipse(var(--s-squircle)));
+    }
+
+    .s-corner-half {
+        border-radius: calc(var(--s-radius) * var(--s-squircle-radius) / 2);
         corner-shape: var(--s-corner-shape, superellipse(var(--s-squircle)));
     }
 

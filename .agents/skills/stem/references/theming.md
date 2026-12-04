@@ -211,8 +211,9 @@ A superellipse leaves the side later than a circle, so the corner looks smaller:
 | Class | Radius (before the squircle factor) | For |
 |-------|--------------------------------------|-----|
 | `s-corner` | `--s-radius` | A control |
-| `s-corner-outer` | `--s-radius + --s-inset` | A surface around controls: a menu around its items, a tab list around its tabs |
-| `s-corner-inner` | `max(0, --s-radius − --s-inset)` | A part inside a control: a checkbox's box |
+| `s-corner-outer` | `--s-radius + --s-inset` (squircle: `--s-radius × --s-squircle-radius + --s-inset`) | A surface around controls: a menu around its items, a tab list around its tabs |
+| `s-corner-inner` | `max(0, --s-radius − --s-inset)` (squircle: the scaled radius − the inset) | A part inside a control, concentric with it |
+| `s-corner-half` | `--s-radius / 2` | A part on its own: a checkbox's box |
 
 `--s-inset` is the gap between the two, 4px by default (a menu's group padding, `p-1`); the tabs set 2px, the checkbox half its radius. Nested corners stay concentric.
 
@@ -363,7 +364,7 @@ The size class goes on `root`; box, dot and track are sized from `--s-icon-size`
 
 | | Sizes | Row |
 |--|-------|-----|
-| checkbox | `base: size-(--s-icon-size)`, the check 75% of it; `s-corner-inner` with `--s-inset` half the radius | `py-(--s-py)`, no padding-x |
+| checkbox | `base: size-(--s-icon-size)`, the check 75% of it; `s-corner-half` (half the radius) | `py-(--s-py)`, no padding-x |
 | radioGroup | `base: size-(--s-icon-size)`, the dot 40% of it | each item `py-(--s-py)`; items `gap-x-(--s-px)` apart |
 | switch | track `h-(--s-icon-size) w-[calc(var(--s-icon-size)*1.75)]`, thumb the icon − 4px, travelling 0.75 of the icon | `py-(--s-py)` |
 
@@ -444,7 +445,7 @@ Not a Nuxt UI override: a colour × variant lookup for containers that must look
 }
 ```
 
-In dark mode the 1px ring is white at 10% and the shadows are deeper. Used by `popover` (`s-corner`, 10px) and by every menu through `menuItemSlots.content` (`s-corner-outer`: the item's radius + 4px; md 11px). The tooltip has no Stem theme. A menu takes its trigger's scale but never the pill (`stemMenuClasses`): a chip in a search bar or a pill select opens a squircle menu.
+In dark mode the 1px ring is white at 10% and the shadows are deeper. Used by `popover` (`s-corner`, 10px) and by every menu through `menuItemSlots.content` (`s-corner-outer`: the item's radius + 4px; md 11px, as a squircle 7 × 1.6 + 4 = 15.2px). The tooltip has no Stem theme. A menu takes its trigger's scale but never the pill (`stemMenuClasses`): a chip in a search bar or a pill select opens a squircle menu.
 
 **The arrow** (`src/arrow-shape.ts`, `src/arrow.ts`, `SArrow.vue`):
 

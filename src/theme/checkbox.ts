@@ -18,7 +18,7 @@ function checkboxSize(token: StemSize) {
 
 export default {
   slots: {
-    base: 'cursor-pointer s-corner-inner [--s-inset:calc(var(--s-radius)/2)]',
+    base: 'cursor-pointer s-corner-half',
     label: 'cursor-pointer',
     // The gap less the optical label trim, `alone`: a box is not an icon.
     wrapper: 'ms-[calc(var(--s-gap)-var(--s-label-alone-start,0em))]!',
