@@ -192,9 +192,12 @@ const bands = computed<Band[]>(() => view.value.groups.flatMap((group, g) => {
  * error's when a destructive row touches it, alone in its band or not.
  */
 const lineColors = {
-  row: ['border-iron-500/20', 'border-error/20'],
-  t: ['border-t-iron-500/20', 'border-t-error/20'],
-  b: ['border-b-iron-500/20', 'border-b-error/20'],
+  // The row's ground kept off its line: every line of the error's on the
+  // sheet's ground, as the band's own two, and so of one intensity — on the
+  // row's it would be stronger under a tinted row than under a grey one.
+  row: ['border-iron-500/20', 'border-error/25 bg-clip-padding'],
+  t: ['border-t-iron-500/20', 'border-t-error/25'],
+  b: ['border-b-iron-500/20', 'border-b-error/25'],
 }
 function lineClass(band: Band, a: number, b: number, side: keyof typeof lineColors = 'row') {
   const danger = band.rows[a]?.item.color === 'error' || band.rows[b]?.item.color === 'error'
