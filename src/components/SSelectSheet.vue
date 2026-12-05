@@ -171,10 +171,10 @@ const described = (item: Item) => !!(descriptionOf(item) || slots['item-descript
 
 // A row: 48px on the elevated ground, square, no tap highlight of the
 // browser's (a rounded box, on a phone); disabled, its content at 30%.
-const rowClass = 'flex min-h-12 w-full touch-manipulation gap-3 rounded-none bg-(--ui-bg-elevated) px-4 py-2 text-left text-base text-(--ui-text) outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ui-primary) active:bg-(--ui-bg-accented) disabled:*:opacity-30'
+const rowClass = 'flex min-h-12 w-full touch-manipulation gap-3 rounded-none bg-(--s-row-bg) px-4 py-2 text-left text-base text-(--s-row-text) outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ui-primary) active:bg-(--ui-bg-accented) disabled:*:opacity-30'
 // A band: a line above, below and between two rows, in iron at 20% (the
 // dark theme's border is the elevated ground itself).
-const bandClass = 'flex flex-col divide-y divide-iron-500/20 border-y border-iron-500/20'
+const bandClass = 'flex flex-col divide-y divide-(--s-row-line) border-y border-(color:--s-row-line)'
 
 // Between the floating check and X, as in a modal's header.
 const floatingGap = modalButtonGap('md')
@@ -217,7 +217,7 @@ const sheetUi = {
   itemLeadingChipSize: () => 'md' as const,
   itemWrapper: cls('flex min-w-0 flex-1 flex-col'),
   itemLabel: cls('truncate'),
-  itemDescription: cls('text-sm text-(--ui-text-muted)'),
+  itemDescription: cls('text-sm text-(--s-row-muted)'),
   itemTrailing: cls('ms-auto flex shrink-0 items-center gap-2'),
   itemTrailingIcon: cls('size-5 shrink-0'),
 }
@@ -311,7 +311,7 @@ const headed = computed(() => !!props.title || props.search)
 
       <div
           :style="sheetScale"
-          class="flex flex-col gap-3"
+          class="s-sheet-rows flex flex-col gap-3"
           :class="[search && 'min-h-0 flex-1 overflow-y-auto pb-4', !headed && 'pt-13']"
       >
         <slot name="content-top"/>
@@ -343,7 +343,7 @@ const headed = computed(() => !!props.title || props.search)
             <div
                 v-if="band.label"
                 role="presentation"
-                class="flex items-center gap-2 px-4 pb-1.5 text-sm text-(--ui-text-muted)"
+                class="flex items-center gap-2 px-4 pb-1.5 text-sm text-(--s-row-muted)"
                 :class="[b === 0 && 'pt-3', band.label.class as any]"
             >
               <span class="min-w-0 flex-1 truncate">{{ labelOf(band.label) }}</span>
@@ -370,7 +370,7 @@ const headed = computed(() => !!props.title || props.search)
                     <span class="truncate">
                       <slot name="item-label" :item="item" :index="i">{{ labelOf(item) }}</slot>
                     </span>
-                    <span v-if="descriptionOf(item) || $slots['item-description']" class="text-sm text-(--ui-text-muted)">
+                    <span v-if="descriptionOf(item) || $slots['item-description']" class="text-sm text-(--s-row-muted)">
                       <slot name="item-description" :item="item" :index="i">{{ descriptionOf(item) }}</slot>
                     </span>
                   </span>

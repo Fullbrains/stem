@@ -195,13 +195,29 @@ const lineColors = {
   // The row's ground kept off its line: every line of the error's on the
   // sheet's ground, as the band's own two, and so of one intensity — on the
   // row's it would be stronger under a tinted row than under a grey one.
-  row: ['border-iron-500/20', 'border-error/25 bg-clip-padding'],
-  t: ['border-t-iron-500/20', 'border-t-error/25'],
-  b: ['border-b-iron-500/20', 'border-b-error/25'],
+  row: ['border-(color:--s-row-line)', 'border-(color:--s-row-danger-line) bg-clip-padding'],
+  t: ['border-t-(color:--s-row-line)', 'border-t-(color:--s-row-danger-line)'],
+  b: ['border-b-(color:--s-row-line)', 'border-b-(color:--s-row-danger-line)'],
 }
 function lineClass(band: Band, a: number, b: number, side: keyof typeof lineColors = 'row') {
   const danger = band.rows[a]?.item.color === 'error' || band.rows[b]?.item.color === 'error'
   return lineColors[side][danger ? 1 : 0]
+}
+
+/**
+ * The line under a band's row `r`, the last one's aside (the band's own).
+ * Between two rows of one colour it is indented by the row's padding on
+ * both sides — it starts under the icon, or the label without one — and the
+ * rows read as one block. Drawn over the row's border, left transparent:
+ * the row is as tall either way. Between a destructive row and a plain one
+ * it runs edge to edge.
+ */
+const insetLines = ['after:bg-(--s-row-line)', 'after:bg-(--s-row-danger-line)']
+function rowLine(band: Band, r: number) {
+  if (r >= band.rows.length - 1) return undefined
+  const danger = band.rows[r]!.item.color === 'error'
+  if (danger !== (band.rows[r + 1]!.item.color === 'error')) return ['border-b', lineClass(band, r, r + 1)]
+  return ['relative border-b border-transparent after:absolute after:inset-x-(--s-px) after:-bottom-px after:h-px', insetLines[danger ? 1 : 0]]
 }
 
 const push = (g: number, i: number) => void (path.value = [...path.value.slice(0, depth.value), `${g}-${i}`])
@@ -315,7 +331,7 @@ const sheetUi = {
   itemLeadingAvatarSize: () => 'xs' as const,
   itemWrapper: cls('flex min-w-0 flex-1 flex-col'),
   itemLabel: cls('truncate'),
-  itemDescription: cls('text-sm text-(--ui-text-muted)'),
+  itemDescription: cls('text-sm text-(--s-row-muted)'),
   itemTrailing: cls('ms-auto flex shrink-0 items-center gap-2'),
   itemTrailingIcon: cls('size-5 shrink-0'),
 }
@@ -424,14 +440,14 @@ const sheetContent = {
         <slot name="sheet-head" v-bind="head" :item="parent"/>
       </template>
       <template #view>
-      <div :style="sheetScale" class="flex flex-col gap-3" :class="!depth && !headed && 'pt-13'">
+      <div :style="sheetScale" class="s-sheet-rows flex flex-col gap-3" :class="!depth && !headed && 'pt-13'">
         <slot name="content-top" :sub="depth > 0"/>
         <!-- A headed band stands twice as far from the one above as its
              heading from its own rows: the heading reads as the band's. -->
         <div v-for="(band, b) in bands" :key="b" class="flex flex-col" :class="band.label && b > 0 && 'mt-3'">
           <div
               v-if="band.label"
-              class="flex items-center gap-2 px-4 pb-1.5 text-sm text-(--ui-text-muted)"
+              class="flex items-center gap-2 px-4 pb-1.5 text-sm text-(--s-row-muted)"
               :class="[b === 0 && 'pt-3', band.label.class]"
           >
             <slot :name="slotOf(band.label)" :item="band.label" :index="band.at" :ui="sheetUi">
@@ -471,7 +487,7 @@ const sheetContent = {
                 :aria-checked="item.type === 'checkbox' ? !!item.checked : undefined"
                 :disabled="item.readonly ? undefined : item.disabled"
                 class="flex min-h-12 w-full touch-manipulation gap-3 rounded-none px-4 py-2 text-left text-base outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ui-primary) disabled:*:opacity-30 aria-disabled:*:opacity-30"
-                :class="[described(item) ? 'items-start [&>.iconify]:my-0.5' : 'items-center', item.color === 'error' ? 'bg-(--ui-error)/10 text-(--ui-error)' : 'bg-(--ui-bg-elevated) text-(--ui-text)', !item.readonly && (item.color === 'error' ? 'active:bg-(--ui-error)/20' : 'active:bg-(--ui-bg-accented)'), item.indent && 'ps-[calc(var(--s-px)+var(--s-icon-size)+var(--s-gap))]', r < band.rows.length - 1 && ['border-b', lineClass(band, r, r + 1)], item.class]"
+                :class="[described(item) ? 'items-start [&>.iconify]:my-0.5' : 'items-center', item.color === 'error' ? 'bg-(--s-row-danger-bg) text-(--s-row-danger-text)' : 'bg-(--s-row-bg) text-(--s-row-text)', !item.readonly && (item.color === 'error' ? 'active:bg-(--ui-error)/20' : 'active:bg-(--ui-bg-accented)'), item.indent && 'ps-[calc(var(--s-px)+var(--s-icon-size)+var(--s-gap))]', rowLine(band, r), item.class]"
                 @click="choose(item, g, i)"
             >
               <slot :name="slotOf(item)" :item="item" :index="i" :ui="sheetUi">
@@ -484,12 +500,12 @@ const sheetContent = {
                   <span class="truncate">
                     <slot :name="slotOf(item, 'label')" :item="item" :active="false" :index="i">{{ item.label }}</slot>
                   </span>
-                  <span v-if="item.description || $slots[slotOf(item, 'description')]" class="text-sm text-(--ui-text-muted)">
+                  <span v-if="item.description || $slots[slotOf(item, 'description')]" class="text-sm" :class="item.color === 'error' ? 'text-(--s-row-danger-muted)' : 'text-(--s-row-muted)'">
                     <slot :name="slotOf(item, 'description')" :item="item" :active="false" :index="i">{{ item.description }}</slot>
                   </span>
                 </span>
                 <slot :name="slotOf(item, 'trailing')" :item="item" :active="false" :index="i" :ui="sheetUi"/>
-                <span v-if="item.suffix" class="shrink-0 text-(--ui-text-muted)">{{ item.suffix }}</span>
+                <span v-if="item.suffix" class="shrink-0" :class="item.color === 'error' ? 'text-(--s-row-danger-muted)' : 'text-(--s-row-muted)'">{{ item.suffix }}</span>
                 <!-- Drawn only: the row is the control and says its state. -->
                 <USwitch v-if="isSwitch(item)" :model-value="!!item.checked" tabindex="-1" aria-hidden="true" class="pointer-events-none shrink-0 py-0"/>
                 <UIcon v-else-if="item.type === 'checkbox' && item.checked" name="i-ph-check" class="size-5 shrink-0"/>

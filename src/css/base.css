@@ -78,6 +78,21 @@
     box-shadow: 0 0 0 3.5px color-mix(in oklch, var(--color-iron-500) 20%, transparent);
 }
 
+/* The colours of a sheet's rows on a phone (SDropdownMenu, the selects): a
+   project sets the `--s-sheet-*` ones, anywhere above the sheet, and the
+   rows read these. Resolved here, on the rows' own wrapper, not on :root:
+   the defaults are the theme's, and follow a `.dark` around the sheet. */
+.s-sheet-rows {
+    --s-row-bg: var(--s-sheet-bg, var(--ui-bg-elevated));
+    --s-row-text: var(--s-sheet-text, var(--ui-text));
+    --s-row-muted: var(--s-sheet-muted, var(--ui-text-muted));
+    --s-row-line: var(--s-sheet-line, color-mix(in oklab, var(--color-iron-500) 20%, transparent));
+    --s-row-danger-bg: var(--s-sheet-danger-bg, color-mix(in oklab, var(--ui-error) 10%, transparent));
+    --s-row-danger-text: var(--s-sheet-danger-text, var(--ui-error));
+    --s-row-danger-muted: var(--s-sheet-danger-muted, color-mix(in oklab, var(--s-row-danger-text) 75%, transparent));
+    --s-row-danger-line: var(--s-sheet-danger-line, color-mix(in oklab, var(--ui-error) 25%, transparent));
+}
+
 /* A sheet handing over to what its item opened (sheetHandover): the next
    dialog waits for the sheet's leave and only then enters, from its hidden
    start (`backwards`). The sheet on its way out is `closed`: untouched. */
