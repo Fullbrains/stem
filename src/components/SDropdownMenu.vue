@@ -186,6 +186,21 @@ const bands = computed<Band[]>(() => view.value.groups.flatMap((group, g) => {
   return out
 }))
 
+/**
+ * The colour of a band's line, the one between its rows `a` and `b` (the
+ * same row twice: the band's own line, above `t` or below `b`): the
+ * error's when a destructive row touches it, alone in its band or not.
+ */
+const lineColors = {
+  row: ['border-iron-500/20', 'border-error/20'],
+  t: ['border-t-iron-500/20', 'border-t-error/20'],
+  b: ['border-b-iron-500/20', 'border-b-error/20'],
+}
+function lineClass(band: Band, a: number, b: number, side: keyof typeof lineColors = 'row') {
+  const danger = band.rows[a]?.item.color === 'error' || band.rows[b]?.item.color === 'error'
+  return lineColors[side][danger ? 1 : 0]
+}
+
 const push = (g: number, i: number) => void (path.value = [...path.value.slice(0, depth.value), `${g}-${i}`])
 const pop = () => void (depth.value && (path.value = path.value.slice(0, depth.value - 1)))
 
@@ -359,7 +374,7 @@ const sheetContent = {
 <template>
   <!-- On a phone: bands of 48px rows on the elevated ground, edge to edge,
        a line above, below and between two rows; a destructive row on the
-       error's tint. A separator — a group's end, a `separator` item — is
+       error's tint, between two lines of the error's. A separator — a group's end, a `separator` item — is
        12px of the sheet's own ground between two bands. In SModal as a
        sheet: compact header, its line on request, no footer. -->
   <SModal
@@ -429,8 +444,10 @@ const sheetContent = {
           </div>
           <!-- A band: a line above, a line below, a line between two rows.
                The lines in iron at 20%, the light theme's border: the dark
-               one's is the elevated ground itself, and would not show. -->
-          <div v-if="band.rows.length" class="flex flex-col divide-y divide-iron-500/20 border-y border-iron-500/20">
+               one's is the elevated ground itself, and would not show. A
+               line a destructive row touches, above or below, is the
+               error's (lineClass). -->
+          <div v-if="band.rows.length" class="flex flex-col border-y" :class="[lineClass(band, 0, 0, 't'), lineClass(band, band.rows.length - 1, band.rows.length - 1, 'b')]">
             <!-- No tap highlight of the browser's: on a phone it is a
                  rounded box over a square row, and the row has its own
                  pressed ground. -->
@@ -439,7 +456,7 @@ const sheetContent = {
                  `readonly` row is no control: a div, with no pressed ground. -->
             <component
                 :is="item.readonly ? 'div' : item.to || item.href ? ULink : 'button'"
-                v-for="{item, g, i} in band.rows"
+                v-for="({item, g, i}, r) in band.rows"
                 :key="`${g}-${i}`"
                 :data-sheet-row="item.readonly ? undefined : ''"
                 :data-sheet-sub="item.children?.length ? '' : undefined"
@@ -451,7 +468,7 @@ const sheetContent = {
                 :aria-checked="item.type === 'checkbox' ? !!item.checked : undefined"
                 :disabled="item.readonly ? undefined : item.disabled"
                 class="flex min-h-12 w-full touch-manipulation gap-3 rounded-none px-4 py-2 text-left text-base outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ui-primary) disabled:*:opacity-30 aria-disabled:*:opacity-30"
-                :class="[described(item) ? 'items-start [&>.iconify]:my-0.5' : 'items-center', item.color === 'error' ? 'bg-(--ui-error)/10 text-(--ui-error)' : 'bg-(--ui-bg-elevated) text-(--ui-text)', !item.readonly && (item.color === 'error' ? 'active:bg-(--ui-error)/20' : 'active:bg-(--ui-bg-accented)'), item.indent && 'ps-[calc(var(--s-px)+var(--s-icon-size)+var(--s-gap))]', item.class]"
+                :class="[described(item) ? 'items-start [&>.iconify]:my-0.5' : 'items-center', item.color === 'error' ? 'bg-(--ui-error)/10 text-(--ui-error)' : 'bg-(--ui-bg-elevated) text-(--ui-text)', !item.readonly && (item.color === 'error' ? 'active:bg-(--ui-error)/20' : 'active:bg-(--ui-bg-accented)'), item.indent && 'ps-[calc(var(--s-px)+var(--s-icon-size)+var(--s-gap))]', r < band.rows.length - 1 && ['border-b', lineClass(band, r, r + 1)], item.class]"
                 @click="choose(item, g, i)"
             >
               <slot :name="slotOf(item)" :item="item" :index="i" :ui="sheetUi">
