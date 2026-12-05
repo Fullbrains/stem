@@ -167,7 +167,35 @@ export function holdFocus() {
   bridge.tabIndex = -1
   bridge.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none'
   document.body.append(bridge)
+  // Whatever asked may still be open (a sheet, a menu), and its focus trap
+  // (Reka's FocusScope, listening on the document) would pull the focus
+  // straight back inside. The move's focusout and focusin stop at the
+  // window, before the document: they fire within the `focus()` call, so
+  // nothing else is held back.
+  const hide = (event: Event) => event.stopPropagation()
+  window.addEventListener('focusout', hide, true)
+  window.addEventListener('focusin', hide, true)
   bridge.focus({preventScroll: true})
+  window.removeEventListener('focusout', hide, true)
+  window.removeEventListener('focusin', hide, true)
+}
+
+let handover: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * A sheet closing to hand over to another overlay — a menu's item that
+ * opens a modal. Opened at once, the two crossfade: the rows sliding away
+ * under the question coming in. So for the time of the sheet's leave and of
+ * the next one's enter the root says so (`data-s-sheet-handover`), and
+ * base.css holds an opening dialog back until the sheet is gone. Called
+ * before the item runs.
+ */
+export function sheetHandover() {
+  const root = document.documentElement
+  const ms = Number.parseFloat(getComputedStyle(root).getPropertyValue('--s-sheet-duration')) || 300
+  root.setAttribute('data-s-sheet-handover', '')
+  clearTimeout(handover)
+  handover = setTimeout(() => root.removeAttribute('data-s-sheet-handover'), ms * 2 + 100)
 }
 
 /** Drops the bridge, once the focus has moved on (or nobody took it). */
@@ -181,7 +209,8 @@ const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms
 /**
  * Moves the focus onto a field of the sheet once the sheet is in place —
  * after its enter animation (the dialog's own, read a task after the call;
- * none with reduced motion; a second at most, should one never finish):
+ * none with reduced motion; a second and a half at most, should one never
+ * finish — a sheet handing over holds the next one back first):
  * focused while the sheet slid in, the field ended up under the rising
  * keyboard. The field is a getter, read once the sheet has rendered.
  */
@@ -190,7 +219,7 @@ export async function focusInPlace(field: () => HTMLElement | null | undefined) 
   const content = field()?.closest<HTMLElement>('[role="dialog"]')
   await Promise.race([
     Promise.allSettled(content?.getAnimations().map(animation => animation.finished) ?? []),
-    wait(1000),
+    wait(1500),
   ])
   field()?.focus()
   releaseFocus()

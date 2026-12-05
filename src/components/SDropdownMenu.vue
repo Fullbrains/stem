@@ -7,6 +7,7 @@ import {modalButtonGap} from '../theme/modal-button'
 import {useStemScale} from '../composables/useStemScale'
 import {usePhone} from '../composables/usePhone'
 import {useAppConfig} from '#imports'
+import {sheetHandover} from '../select-sheet'
 
 /**
  * UDropdownMenu on the Stem scale — a menu of actions. Its items are controls on the scale: at a given `size`, as tall as an
@@ -43,6 +44,15 @@ import {useAppConfig} from '#imports'
  * `keepOpen` says so for that item (false too, under `keep-open`), and so
  * does an `onSelect` that calls `preventDefault()`, as in Reka. The close
  * button, Esc and a tap outside close it then.
+ *
+ * An item says more than Nuxt UI's, in both forms: `readonly` (only to
+ * read: no hover, no select, not faded as a disabled one), `indent` (set in
+ * under the item before it, without being a submenu), `suffix` (a few muted
+ * words at the row's end), `switch` on a checkbox (drawn as a USwitch,
+ * flipped in place, the menu left open), `sheetIcon` (the sheet's own icon
+ * for the row), and on a `label` `caption` (a small line under the item
+ * before it; in the sheet, that item's description). A sheet closing on a
+ * choice hands over to what the choice opens (a modal): see `choose`.
  */
 defineOptions({inheritAttrs: false})
 
@@ -163,6 +173,12 @@ const bands = computed<Band[]>(() => view.value.groups.flatMap((group, g) => {
   let band: Band | undefined
   group.forEach((item, i) => {
     if (item.type === 'separator') return void (band = undefined)
+    // A caption is the description of the row before it, not a heading.
+    const last = band?.rows.at(-1)
+    if (item.type === 'label' && item.caption && last) {
+      last.item = {...last.item, description: [last.item.description, item.label].filter(Boolean).join(' · ')}
+      return
+    }
     if (item.type === 'label') return void out.push(band = {label: item, at: i, rows: []})
     if (!band) out.push(band = {at: i, rows: []})
     band.rows.push({item, g, i})
@@ -185,38 +201,84 @@ function onOk() {
   open.value = false
 }
 
-/** Whether choosing an item leaves the menu open: the item's own
- `keepOpen`, else the menu's, which is for its checkboxes. */
-const keeps = (item: DropdownMenuItem) =>
-  (item.keepOpen as boolean | undefined) ?? (props.keepOpen && item.type === 'checkbox')
+const isSwitch = (item: DropdownMenuItem) => item.type === 'checkbox' && !!item.switch
 
-/** The items as the dropdown takes them, in the shape they came: Reka
- closes a menu on any select it is not told to keep. */
-const kept = (item: Nested): Nested => {
-  if (Array.isArray(item)) return item.map(kept) as DropdownMenuItem[]
+/** Whether choosing an item leaves the menu open: the item's own
+ `keepOpen`, else a switch (a setting, flipped in place), else the menu's
+ `keep-open`, which is for its checkboxes. */
+const keeps = (item: DropdownMenuItem) =>
+  (item.keepOpen as boolean | undefined) ?? (isSwitch(item) || (props.keepOpen && item.type === 'checkbox'))
+
+/** The slot the dropdown's items take when the wrapper draws their end
+ (a suffix, a switch) and they name none of their own. */
+const TRAIL = 's-menu-trail'
+// Under the label of the item before: past its icon and the gap.
+const indentClass = 'ps-[calc(var(--s-px)+var(--s-icon-size)+var(--s-gap))]'
+
+/**
+ * The items as the dropdown takes them, in the shape they came. Reka closes
+ * a menu on any select it is not told to keep. A `readonly` item is a
+ * disabled one that does not look it; an `indent`ed one starts where the
+ * label above it does; a caption is a small label, tight under the item
+ * before it (set in as that one's label, when it has an icon); a suffix and
+ * a switch are drawn in the item's trailing slot, and the switch hides
+ * Nuxt UI's check, which sits outside that slot.
+ */
+const shape = (item: Nested, i = 0, group: Nested[] = []): Nested => {
+  if (Array.isArray(item)) return item.map(shape) as DropdownMenuItem[]
   const children = item.children as Nested[] | undefined
-  const shaped = children?.length ? {...item, children: children.map(kept)} as DropdownMenuItem : item
-  if (!keeps(shaped)) return shaped
-  return {
-    ...shaped,
-    onSelect: (event: Event) => {
+  const out = {...item} as DropdownMenuItem
+  const classes: unknown[] = [item.class]
+  if (children?.length) out.children = children.map(shape) as DropdownMenuItem[]
+  if (item.type === 'label' && item.caption) {
+    const before = group[i - 1] as DropdownMenuItem | undefined
+    classes.push('-mt-(--s-py) pt-0 text-[length:calc(var(--s-text)-2px)] font-normal text-(--ui-text-muted)', (before?.icon || before?.avatar) && indentClass)
+  }
+  if (item.indent) classes.push(indentClass)
+  if (item.readonly) {
+    out.disabled = true
+    classes.push('cursor-default data-disabled:opacity-100')
+  }
+  if (classes.some(Boolean)) out.class = classes.filter(Boolean)
+  if ((isSwitch(item) || item.suffix) && !item.slot) out.slot = TRAIL
+  if (isSwitch(item)) out.ui = {...item.ui, itemTrailingIcon: 'hidden'}
+  if (keeps(item) && !item.readonly) {
+    out.onSelect = (event: Event) => {
       event.preventDefault()
       item.onSelect?.(event)
-    },
+    }
   }
+  return out
 }
-const dropdownItems = computed(() => (props.items as Nested[]).map(kept) as DropdownMenuItem[] | DropdownMenuItem[][])
+const dropdownItems = computed(() => (props.items as Nested[]).map(shape) as DropdownMenuItem[] | DropdownMenuItem[][])
 
-/** In the sheet, as in the dropdown: the item gets its select, a checkbox
- its new state as well, and the sheet closes unless kept open — by the
- item, the menu, or a select that was prevented. */
+/** A trailing slot's item, which Nuxt UI types as nothing for a slot name
+ it does not declare. */
+const trailed = (slotProps: unknown) => (slotProps as {item: DropdownMenuItem}).item
+
+/** The dropdown's slots but the ones the wrapper fills itself. */
+const passed = computed(() => Object.keys(slots).filter(name => !name.startsWith(TRAIL)))
+
+/**
+ * In the sheet, as in the dropdown: the item gets its select, a checkbox
+ * its new state as well, and the sheet closes unless kept open — by the
+ * item, the menu, or a select that was prevented.
+ *
+ * Closing on a choice, the sheet hands over: what the choice opens (a
+ * modal) comes in once the sheet is gone, not across it (`sheetHandover`),
+ * and the sheet does not take the focus back to its trigger from whatever
+ * has it by then (`onCloseAutoFocus`) — taken back, the keyboard iOS
+ * brought up for a field of the modal would drop.
+ */
 function choose(item: Row, g: number, i: number) {
-  if (item.disabled) return
+  if (item.disabled || item.readonly) return
   if ((item.children as Nested[] | undefined)?.length) return push(g, i)
+  const stays = keeps(item)
+  if (!stays) sheetHandover()
   const select = new Event('select', {cancelable: true})
   item.onSelect?.(select)
   if (item.type === 'checkbox') item.onUpdateChecked?.(!item.checked)
-  if (!keeps(item) && !select.defaultPrevented) open.value = false
+  if (!stays && !select.defaultPrevented) open.value = false
 }
 
 /** With a description the row's icons stand on its label's line (20px in
@@ -267,6 +329,14 @@ const sheetContent = {
   onOpenAutoFocus: (event: Event) => {
     event.preventDefault()
     ;(event.target as HTMLElement | null)?.focus({preventScroll: true})
+  },
+  // Closing, the focus goes back to the trigger — unless something else
+  // has it already: the modal a choice opened, or what holds the focus for
+  // its field (holdFocus).
+  onCloseAutoFocus: (event: Event) => {
+    const active = document.activeElement
+    const sheet = event.target as HTMLElement | null
+    if (active && active !== document.body && !sheet?.contains(active)) event.preventDefault()
   },
   onKeydown: (event: KeyboardEvent) => {
     const focused = document.activeElement as HTMLElement | null
@@ -348,7 +418,7 @@ const sheetContent = {
           >
             <slot :name="slotOf(band.label)" :item="band.label" :index="band.at" :ui="sheetUi">
               <slot :name="slotOf(band.label, 'leading')" :item="band.label" :active="false" :index="band.at" :ui="sheetUi">
-                <UIcon v-if="band.label.icon" :name="band.label.icon" class="size-4 shrink-0"/>
+                <UIcon v-if="band.label.sheetIcon ?? band.label.icon" :name="band.label.sheetIcon ?? band.label.icon" class="size-4 shrink-0"/>
                 <UAvatar v-else-if="band.label.avatar" v-bind="band.label.avatar" size="2xs"/>
               </slot>
               <span class="min-w-0 flex-1 truncate">
@@ -365,28 +435,29 @@ const sheetContent = {
                  rounded box over a square row, and the row has its own
                  pressed ground. -->
             <!-- A checkbox says so and its state: the sheet is a dialog,
-                 not a menu, so not `menuitemcheckbox`, which wants one. -->
+                 not a menu, so not `menuitemcheckbox`, which wants one. A
+                 `readonly` row is no control: a div, with no pressed ground. -->
             <component
-                :is="item.to || item.href ? ULink : 'button'"
+                :is="item.readonly ? 'div' : item.to || item.href ? ULink : 'button'"
                 v-for="{item, g, i} in band.rows"
                 :key="`${g}-${i}`"
-                data-sheet-row
+                :data-sheet-row="item.readonly ? undefined : ''"
                 :data-sheet-sub="item.children?.length ? '' : undefined"
-                :type="item.to || item.href ? undefined : 'button'"
+                :type="item.readonly || item.to || item.href ? undefined : 'button'"
                 :to="item.to"
                 :href="item.href"
                 :target="item.target"
-                :role="item.type === 'checkbox' ? 'checkbox' : undefined"
+                :role="item.readonly ? undefined : isSwitch(item) ? 'switch' : item.type === 'checkbox' ? 'checkbox' : undefined"
                 :aria-checked="item.type === 'checkbox' ? !!item.checked : undefined"
-                :disabled="item.disabled"
+                :disabled="item.readonly ? undefined : item.disabled"
                 class="flex min-h-12 w-full touch-manipulation gap-3 rounded-none px-4 py-2 text-left text-base outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ui-primary) disabled:*:opacity-30 aria-disabled:*:opacity-30"
-                :class="[described(item) ? 'items-start [&>.iconify]:my-0.5' : 'items-center', item.color === 'error' ? 'bg-(--ui-error)/10 text-(--ui-error) active:bg-(--ui-error)/20' : 'bg-(--ui-bg-elevated) text-(--ui-text) active:bg-(--ui-bg-accented)', item.class]"
+                :class="[described(item) ? 'items-start [&>.iconify]:my-0.5' : 'items-center', item.color === 'error' ? 'bg-(--ui-error)/10 text-(--ui-error)' : 'bg-(--ui-bg-elevated) text-(--ui-text)', !item.readonly && (item.color === 'error' ? 'active:bg-(--ui-error)/20' : 'active:bg-(--ui-bg-accented)'), item.indent && 'ps-[calc(var(--s-px)+var(--s-icon-size)+var(--s-gap))]', item.class]"
                 @click="choose(item, g, i)"
             >
               <slot :name="slotOf(item)" :item="item" :index="i" :ui="sheetUi">
                 <slot :name="slotOf(item, 'leading')" :item="item" :active="false" :index="i" :ui="sheetUi">
                   <UIcon v-if="item.loading" :name="loadingIcon" class="size-5 shrink-0 animate-spin"/>
-                  <UIcon v-else-if="item.icon" :name="item.icon" class="size-5 shrink-0"/>
+                  <UIcon v-else-if="item.sheetIcon ?? item.icon" :name="item.sheetIcon ?? item.icon" class="size-5 shrink-0"/>
                   <UAvatar v-else-if="item.avatar" v-bind="item.avatar" size="xs"/>
                 </slot>
                 <span class="flex min-w-0 flex-1 flex-col">
@@ -398,7 +469,10 @@ const sheetContent = {
                   </span>
                 </span>
                 <slot :name="slotOf(item, 'trailing')" :item="item" :active="false" :index="i" :ui="sheetUi"/>
-                <UIcon v-if="item.type === 'checkbox' && item.checked" name="i-ph-check" class="size-5 shrink-0"/>
+                <span v-if="item.suffix" class="shrink-0 text-(--ui-text-muted)">{{ item.suffix }}</span>
+                <!-- Drawn only: the row is the control and says its state. -->
+                <USwitch v-if="isSwitch(item)" :model-value="!!item.checked" tabindex="-1" aria-hidden="true" class="pointer-events-none shrink-0 py-0"/>
+                <UIcon v-else-if="item.type === 'checkbox' && item.checked" name="i-ph-check" class="size-5 shrink-0"/>
                 <UIcon v-else-if="item.children?.length" :name="forthIcon" class="size-5 shrink-0 text-(--ui-text-dimmed)"/>
               </slot>
             </component>
@@ -421,8 +495,25 @@ const sheetContent = {
       :content="arrowed.content as any"
       :ui="ui"
   >
-    <template v-for="(_, slot) in $slots" #[slot]="slotProps">
+    <template v-for="slot in passed" :key="slot" #[slot]="slotProps">
       <slot :name="slot" v-bind="slotProps ?? {}"/>
+    </template>
+
+    <!-- The items whose end the wrapper draws (TRAIL): the caller's own
+         `item-*` slots still fill their other parts, and their end comes
+         first, then the suffix, the shortcuts, the switch or the caret. -->
+    <template v-if="$slots.item" #[TRAIL]="slotProps">
+      <slot name="item" v-bind="slotProps ?? {}"/>
+    </template>
+    <template v-for="part in ['leading', 'label', 'description'].filter(part => $slots[`item-${part}`])" :key="part" #[`${TRAIL}-${part}`]="slotProps">
+      <slot :name="`item-${part}`" v-bind="slotProps ?? {}"/>
+    </template>
+    <template #[`${TRAIL}-trailing`]="slotProps">
+      <slot name="item-trailing" v-bind="slotProps ?? {}"/>
+      <span v-if="trailed(slotProps).suffix" class="text-(--ui-text-muted)">{{ trailed(slotProps).suffix }}</span>
+      <UKbd v-for="(kbd, k) in trailed(slotProps).kbds ?? []" :key="k" :size="scale.size === 'xs' ? 'sm' : 'md'" v-bind="typeof kbd === 'string' ? {value: kbd} : kbd"/>
+      <USwitch v-if="isSwitch(trailed(slotProps))" :model-value="!!trailed(slotProps).checked" size="sm" tabindex="-1" aria-hidden="true" class="pointer-events-none py-0"/>
+      <UIcon v-else-if="trailed(slotProps).children?.length" :name="forthIcon" class="size-(--s-icon-size) shrink-0"/>
     </template>
   </UDropdownMenu>
 </template>

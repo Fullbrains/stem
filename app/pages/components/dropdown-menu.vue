@@ -2,6 +2,7 @@
 import theme from '#build/ui/dropdown-menu'
 import type {DropdownMenuItem} from '@nuxt/ui'
 import type {ShowcaseControl} from '~/utils/showcase-controls'
+import {holdFocus, focusInPlace} from '../../../src/select-sheet'
 
 const sizes = themeKeys(theme, 'size')
 const colors = themeKeys(theme, 'color')
@@ -161,6 +162,36 @@ const columnItems = computed<DropdownMenuItem[][]>(() => [
 // Sul telefono «Fatto» è la spunta in testa al foglio: la voce non serve.
 const columnSheetItems = computed(() => columnItems.value.map(group => group.filter(item => item.label !== 'Fatto')))
 
+// Voci estese: readonly, indent, suffix, switch, caption, sheetIcon, e una
+// voce che apre un modale con un campo.
+const compact = ref(true)
+const notify = ref(false)
+const renameOpen = ref(false)
+const renameField = useTemplateRef<HTMLElement>('renameField')
+function rename() {
+  // Nel tap: su iOS la tastiera sale solo così; il campo la prende a modale fermo.
+  holdFocus()
+  renameOpen.value = true
+  focusInPlace(() => renameField.value?.querySelector('input'))
+}
+const extendedItems = computed<DropdownMenuItem[][]>(() => [
+  [
+    {label: 'mario@example.com', icon: 'i-ph-user', readonly: true, suffix: 'Pro'},
+    {type: 'label', label: 'Solo da leggere: niente hover né select', caption: true},
+  ],
+  [
+    {label: 'Licenze', icon: 'i-ph-key', suffix: '2 libere'},
+    {label: 'Studio Rossi', indent: true, suffix: '3'},
+    {label: 'Studio Bianchi', indent: true, suffix: '5'},
+    {label: 'Esporta', icon: 'i-ph-export', sheetIcon: 'i-ph-export-fill', suffix: '.pdf'},
+    {label: 'Rinomina…', icon: 'i-ph-pencil-simple', onSelect: rename},
+  ],
+  [
+    {type: 'checkbox', switch: true, label: 'Vista compatta', icon: 'i-ph-rows', checked: compact.value, onUpdateChecked: (v: boolean) => (compact.value = v)},
+    {type: 'checkbox', switch: true, label: 'Notifiche', icon: 'i-ph-bell', checked: notify.value, onUpdateChecked: (v: boolean) => (notify.value = v)},
+  ],
+])
+
 const colorItems = computed<DropdownMenuItem[]>(() => colors.map(c => ({
   label: c, icon: 'i-ph-circle', color: c as any,
 })))
@@ -261,6 +292,25 @@ const colorItems = computed<DropdownMenuItem[]>(() => colors.map(c => ({
         </SDropdownMenu>
       </ShowcaseStage>
     </ShowcaseSection>
+
+    <ShowcaseSection
+        title="Voci estese"
+        description="Oltre a quelle di Nuxt UI, nel dropdown e nel foglio: readonly (solo da leggere, non sbiadita), indent (rientrata sotto la voce prima), suffix (poche parole muted a fine riga), switch su una checkbox (si accende sul posto, il menu resta aperto), caption su una label (riga piccola sotto la voce prima; nel foglio è la sua descrizione), sheetIcon (l'icona della riga nel foglio). «Rinomina…» apre un modale: il foglio si chiude prima e il campo prende il focus."
+    >
+      <ShowcaseStage>
+        <SDropdownMenu :items="extendedItems" :size="state.size" :content="{align: 'start', sideOffset: 8}">
+          <SButton label="Voci estese" variant="subtle" color="secondary" :size="state.size" trailing-icon="i-ph-caret-down"/>
+        </SDropdownMenu>
+      </ShowcaseStage>
+    </ShowcaseSection>
+    <!-- Uno solo, fuori dai due pannelli (chiaro e scuro). -->
+    <SModal v-model:open="renameOpen" title="Rinomina" :footer="false">
+      <template #body>
+        <div ref="renameField" class="p-4">
+          <SInput model-value="Progetto Aurora" class="w-full"/>
+        </div>
+      </template>
+    </SModal>
 
     <ShowcaseSection
         title="Posizione"

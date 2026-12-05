@@ -69,6 +69,10 @@ export { default as SCloseButton } from './components/SCloseButton.vue'
 export { default as SOkButton } from './components/SOkButton.vue'
 export { default as SBackButton } from './components/SBackButton.vue'
 export { default as SPushView } from './components/SPushView.vue'
+// A field that takes the focus, and the phone's keyboard, in an overlay
+// opened from a sheet or a menu: hold the focus in the tap, move it once
+// the overlay is in place.
+export { holdFocus, focusInPlace, releaseFocus, sheetHandover } from './select-sheet'
 export { default as SConfirmModal } from './components/SConfirmModal.vue'
 export { default as SAlertModal } from './components/SAlertModal.vue'
 export { default as SSpinner } from './components/SSpinner.vue'

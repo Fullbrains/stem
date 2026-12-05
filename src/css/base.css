@@ -77,3 +77,11 @@
     border: 1px solid color-mix(in oklch, var(--color-iron-500) 80%, transparent);
     box-shadow: 0 0 0 3.5px color-mix(in oklch, var(--color-iron-500) 20%, transparent);
 }
+
+/* A sheet handing over to what its item opened (sheetHandover): the next
+   dialog waits for the sheet's leave and only then enters, from its hidden
+   start (`backwards`). The sheet on its way out is `closed`: untouched. */
+html[data-s-sheet-handover] [data-slot="content"][role="dialog"][data-state="open"] {
+    animation-delay: var(--s-sheet-duration);
+    animation-fill-mode: backwards;
+}

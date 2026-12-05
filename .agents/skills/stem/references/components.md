@@ -405,6 +405,19 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 - The dropdown's slots fill the sheet's rows too, with the same names and params: `item`, `item-leading`, `item-label`, `item-description`, `item-trailing`, the ones an item names with `slot` (`<slot>`, `<slot>-leading`, `<slot>-label`, `<slot>-description`, `<slot>-trailing`), `content-top` and `content-bottom` (`{sub}`: true in a submenu's view). `active` is always false and `ui` holds the sheet's own classes under the dropdown's keys (`itemLeadingIcon`, `itemWrapper`, `itemLabel`, `itemDescription`, `itemTrailing`, `itemTrailingIcon`…). A whole-row slot (`item`, `<slot>`) draws its own tick. What a slot draws on the scale's variables is sized as the rows: `--s-text` 16px, `--s-icon-size` 20px, `--s-gap` 12px, `--s-px` 16px. `label` items take the same slots.
 - The sheet's own parts have slots as well: `sheet-title` and `sheet-description` (in place of the props; `sheet-title` alone gives the sheet its header), `sheet-actions` (buttons on the left of the check and the X, with a header), `sheet-head` (a submenu's head, in place of the back button and the name: `{item, name, path, depth, push, back, reset}`, `item` the submenu's own). The tick and a submenu's caret come after `item-trailing`; a whole-row slot replaces them too.
 - The rows take no tap highlight from the browser (on a phone a rounded box over a square row): pressed, they darken.
+- An item takes more keys than Nuxt UI's, in the dropdown and in the sheet alike:
+
+  | Key | On | What |
+  |---|---|---|
+  | `readonly` | an item | Only to read: no hover, no select, no pressed ground, and not faded as a `disabled` one (in the sheet a `div`, not a button) |
+  | `indent` | an item | Set in under the item before it (past its icon and the gap), without being a submenu |
+  | `suffix` | an item | A few muted words at the row's end («2 libere», «.pdf»), no slot needed |
+  | `switch` | a `checkbox` | Drawn as a USwitch in place of the tick; flipped in place, the menu left open (`keepOpen: false` closes it). `role="switch"` in the sheet |
+  | `caption` | a `label` | A small muted line tight under the item before it (set in as its label). In the sheet it is that item's `description`, not the heading of the next band |
+  | `sheetIcon` | an item, a `label` | The sheet's icon for the row (20px), in place of `icon` (16px in the dropdown) |
+
+  In the dropdown an item with a `suffix` or a `switch` and no `slot` of its own is drawn through an internal slot (`s-menu-trail`): `item`, `item-leading`, `item-label`, `item-description` and `item-trailing` still fill it, then come the suffix, the `kbds`, the switch or the submenu's caret. With a `slot` of its own, its `<slot>-trailing` draws the end.
+- A sheet closing on a choice hands over to what the choice opens (a modal): the item runs first, in the tap; the next dialog waits for the sheet's leave (`data-s-sheet-handover` on the root, `sheetHandover()`, a rule in `base.css`) instead of crossing it; and the sheet does not take the focus back to its trigger when something else has it by then. For a modal with a field, call `holdFocus()` in the item's `onSelect` and `focusInPlace(() => input)` once the modal opens: on iOS the keyboard comes up only for a focus that started in the tap. Both are exported, with `releaseFocus()`.
 - In the sheet a checkbox row is a button with `role="checkbox"` and `aria-checked` (the sheet is a dialog, not a menu). Opening, the sheet itself takes the focus, not its close button; Tab, the arrows, Home and End move through the rows.
 - `usePhone` is false on the server and until mounted: the dropdown renders first, the sheet takes over on a phone.
 
