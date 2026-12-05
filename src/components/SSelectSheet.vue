@@ -171,10 +171,12 @@ const described = (item: Item) => !!(descriptionOf(item) || slots['item-descript
 
 // A row: 48px on the elevated ground, square, no tap highlight of the
 // browser's (a rounded box, on a phone); disabled, its content at 30%.
-const rowClass = 'flex min-h-12 w-full touch-manipulation gap-3 rounded-none bg-(--s-row-bg) px-4 py-2 text-left text-base text-(--s-row-text) outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ui-primary) active:bg-(--ui-bg-accented) disabled:*:opacity-30'
-// A band: a line above, below and between two rows, in iron at 20% (the
-// dark theme's border is the elevated ground itself).
-const bandClass = 'flex flex-col divide-y divide-(--s-row-line) border-y border-(color:--s-row-line)'
+const rowClass = 'flex min-h-12 w-full touch-manipulation gap-3 rounded-none bg-(--s-row-bg) px-4 py-2 text-left text-base text-(--s-row-text) outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ui-primary) active:bg-(--ui-bg-accented) disabled:*:opacity-30 relative not-last:border-b not-last:border-transparent not-last:after:absolute not-last:after:inset-x-(--s-px) not-last:after:-bottom-px not-last:after:h-px not-last:after:bg-(--s-row-line)'
+// A band: a line above and below, in iron at 20% (the dark theme's border
+// is the elevated ground itself). The one between two rows is the row's:
+// indented by its padding on both sides, as in SDropdownMenu's sheet, drawn
+// over its border, left transparent (the row is as tall as with a line).
+const bandClass = 'flex flex-col border-y border-(color:--s-row-line)'
 
 // Between the floating check and X, as in a modal's header.
 const floatingGap = modalButtonGap('md')
