@@ -27,6 +27,7 @@ export const showcaseNav: ShowcaseNavGroup[] = [
       {label: 'CopyButton', to: '/components/copy-button'},
       {label: 'ModalButton', to: '/components/modal-button'},
       {label: 'CloseButton', to: '/components/close-button'},
+      {label: 'PushView', to: '/components/push-view'},
       {label: 'DropdownMenu', to: '/components/dropdown-menu'},
     ],
   },

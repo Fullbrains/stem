@@ -20,12 +20,14 @@ import {useAppConfig} from '#imports'
 const props = defineProps<{
   /** Accessible name (aria-label). Not rendered. */
   label?: string
+  /** This button's icon, instead of the app's close icon (`ui.icons.close`). */
+  icon?: string
 }>()
 
 const {t} = useLocale()
 const appConfig = useAppConfig()
 
-const icon = computed(() => appConfig.ui?.icons?.close ?? 'i-ph-x')
+const icon = computed(() => props.icon ?? appConfig.ui?.icons?.close ?? 'i-ph-x')
 
 const ariaLabel = computed(() => props.label ?? t('modal.close'))
 </script>

@@ -35,6 +35,7 @@ const controls: ShowcaseControl[] = [
   {group: 'Header', key: 'headerWrap', label: 'header-wrap', type: 'boolean'},
   {group: 'Header', key: 'headerSeparator', label: 'header-separator', type: 'boolean'},
   {group: 'Header', key: 'closeable', type: 'boolean', default: true},
+  {group: 'Header', key: 'ok', type: 'boolean'},
   {group: 'Header', key: 'headerButtonsSize', label: 'header-buttons size', type: 'select', prop: false, options: [{label: 'della modale', value: undefined}, '-1', '+1', 'xs', 'sm', 'md', 'lg', 'xl']},
 
   {group: 'Footer', key: 'footer', type: 'boolean', default: true},

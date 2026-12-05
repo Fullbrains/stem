@@ -16,6 +16,8 @@ const props = withDefaults(defineProps<{
    */
   compact?: boolean | 'mobileOnly'
   closeable?: boolean
+  /** A primary check on the left of the X (SOkButton): true, or its accessible name. */
+  ok?: boolean | string
   disabled?: boolean
   /** The title wraps onto as many lines as it needs, instead of being cut
    with an ellipsis: a document's name, a title the reader came for. */
@@ -32,6 +34,7 @@ const props = withDefaults(defineProps<{
 
 defineEmits<{
   close: []
+  ok: []
 }>()
 
 // The padding, all around, three steps of space above the modal's size
@@ -135,7 +138,7 @@ const slots = defineSlots<{
       </div>
     </div>
     <SScale
-        v-if="slots.actions || closeable"
+        v-if="slots.actions || closeable || ok"
         :size="buttonSize"
         :space-x="buttons?.spaceX"
         :space-y="buttons?.spaceY"
@@ -144,6 +147,15 @@ const slots = defineSlots<{
         :style="{gap: buttonGap, '--s-modal-button-h': buttonHeight}"
     >
       <slot name="actions"/>
+      <SOkButton
+          v-if="ok"
+          :label="typeof ok === 'string' ? ok : undefined"
+          :size="buttonSize"
+          :space-x="buttons?.spaceX"
+          :space-y="buttons?.spaceY"
+          :disabled="disabled"
+          @click="$emit('ok')"
+      />
       <SCloseButton
           v-if="closeable"
           :size="buttonSize"

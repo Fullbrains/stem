@@ -14,6 +14,8 @@ const props = withDefaults(defineProps<StemScaleProps & {
   width?: Width
   header?: boolean
   closeable?: boolean
+  /** A primary check on the left of the X, which emits `ok` and closes: true, or its accessible name. */
+  ok?: boolean | string
   footer?: boolean
   /** SModalHeader's `compact`: true, false, or `'mobileOnly'` (below sm). */
   headerCompact?: boolean | 'mobileOnly'
@@ -67,6 +69,8 @@ defineSlots<{
 
 const emit = defineEmits<{
   close: []
+  /** The check in the header (`ok`); the modal closes after it. */
+  ok: []
   'update:open': [value: boolean]
 }>()
 
@@ -136,6 +140,12 @@ function handleClose() {
   emit('update:open', false)
 }
 
+/** The header's check: said, then closed as by the X. */
+function handleOk() {
+  emit('ok')
+  handleClose()
+}
+
 /** Both ways, for `v-model:open`; closing emits `close` too. */
 function onUpdateOpen(value: boolean) {
   if (value) emit('update:open', true)
@@ -149,6 +159,7 @@ function onUpdateOpen(value: boolean) {
       :ui="uiConfig"
       :content="(content as any)"
       :dismissible="!disabled"
+      :close="false"
       :open="open"
       :default-open="defaultOpen"
       @update:open="onUpdateOpen"
@@ -157,7 +168,9 @@ function onUpdateOpen(value: boolean) {
       <slot/>
     </template>
 
-    <template #header>
+    <!-- Only with something to hold: an empty slot would have USlideover
+         fall back to its own header, and its own X (hence `close` off). -->
+    <template v-if="header || headerSeparator || $slots['after-header']" #header>
       <SModalHeader
           v-if="header"
           :title="title"
@@ -167,8 +180,10 @@ function onUpdateOpen(value: boolean) {
           :wrap="headerWrap"
           :buttons="headerButtons"
           :closeable="closeable"
+          :ok="ok"
           :disabled="disabled"
           @close="handleClose"
+          @ok="handleOk"
       >
         <template v-if="$slots.title" #title>
           <slot name="title"/>

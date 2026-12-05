@@ -92,6 +92,7 @@ const controls: ShowcaseControl[] = [
   ]},
 
   {group: 'Stato', key: 'pinned', label: 'tieni aperto', type: 'boolean', prop: false},
+  {group: 'Stato', key: 'keepOpen', label: 'keep-open', type: 'boolean'},
   {group: 'Stato', key: 'modal', type: 'boolean', default: true},
   {group: 'Stato', key: 'disabled', type: 'boolean'},
   ...scaleControls(),
@@ -134,6 +135,31 @@ const still = {
 function stillContent(extra: Record<string, unknown> = {}) {
   return {side: 'bottom', align: 'start', sideOffset: 6, onOpenAutoFocus: (e: Event) => e.preventDefault(), ...extra} as any
 }
+
+// Il foglio su telefono: più scelte in una visita, e gli slot delle voci.
+const columns = ref(new Set(['nome', 'stato']))
+const columnCounts: Record<string, number> = {nome: 128, stato: 4, autore: 12, data: 31}
+const columnItems = computed<DropdownMenuItem[][]>(() => [
+  ['nome', 'stato', 'autore', 'data'].map(key => ({
+    type: 'checkbox' as const,
+    label: key[0]!.toUpperCase() + key.slice(1),
+    slot: 'column' as const,
+    count: columnCounts[key],
+    checked: columns.value.has(key),
+    onUpdateChecked: (on: boolean) => {
+      const next = new Set(columns.value)
+      if (on) next.add(key)
+      else next.delete(key)
+      columns.value = next
+    },
+  })),
+  [
+    {label: 'Mostra tutte', icon: 'i-ph-eye', keepOpen: true, onSelect: () => (columns.value = new Set(Object.keys(columnCounts)))},
+    {label: 'Fatto', icon: 'i-ph-check'},
+  ],
+])
+// Sul telefono «Fatto» è la spunta in testa al foglio: la voce non serve.
+const columnSheetItems = computed(() => columnItems.value.map(group => group.filter(item => item.label !== 'Fatto')))
 
 const colorItems = computed<DropdownMenuItem[]>(() => colors.map(c => ({
   label: c, icon: 'i-ph-circle', color: c as any,
@@ -207,6 +233,31 @@ const colorItems = computed<DropdownMenuItem[]>(() => colors.map(c => ({
             :content="{align: 'start', sideOffset: 8}"
         >
           <SButton :label="name" variant="subtle" color="secondary" :size="state.size" trailing-icon="i-ph-caret-down"/>
+        </SDropdownMenu>
+      </ShowcaseStage>
+    </ShowcaseSection>
+
+    <ShowcaseSection
+        title="Foglio su telefono"
+        description="Sotto sm il menu è un foglio dal basso, con title e description in testa e la X per chiudere. keep-open lascia aperto il menu sulle checkbox (qui anche «Mostra tutte», con keepOpen sulla voce; «Fatto» chiude: sul telefono la voce non c'è, perché sheet-items dà al foglio voci sue e lì chiude la spunta in testa); un sottomenu entra come una vista, con la riga per tornare indietro; gli slot delle voci e content-top / content-bottom valgono nel foglio come nel dropdown. Stringi la finestra per vederlo."
+    >
+      <ShowcaseStage>
+        <SDropdownMenu
+            :items="columnItems"
+            :sheet-items="columnSheetItems"
+            :size="state.size"
+            keep-open
+            title="Colonne"
+            description="Scegli quali colonne mostrare"
+            :content="{align: 'start', sideOffset: 8}"
+        >
+          <SButton :label="`Colonne (${columns.size})`" variant="subtle" color="secondary" :size="state.size" trailing-icon="i-ph-caret-down"/>
+          <template #content-top>
+            <p class="px-(--s-px) py-1 text-sm text-(--ui-text-muted)">{{ columns.size }} di 4 visibili</p>
+          </template>
+          <template #column-trailing="{item}">
+            <span class="text-(--ui-text-muted) tabular-nums">{{ (item as any).count }}</span>
+          </template>
         </SDropdownMenu>
       </ShowcaseStage>
     </ShowcaseSection>

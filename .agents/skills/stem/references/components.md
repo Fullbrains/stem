@@ -148,11 +148,73 @@ A scale for everything inside it. Renders one plain element carrying the scale's
 | Prop | Type | Default | Meaning |
 |------|------|---------|---------|
 | `label` | `string` | Nuxt UI's `modal.close` in the app's locale | Accessible name (`aria-label`), never shown |
+| `icon` | `string` | `appConfig.ui.icons.close` | This button's icon; for every X of the app, set `ui.icons.close` in `app.config.ts` |
 
 **Passes through:** everything else, to SModalButton and SButton (`size`, scale props, `disabled`, `@click`). No slots. Placement is the caller's.
 
 ```vue
 <SCloseButton @click="open = false"/>
+```
+
+## SPushView
+
+Views pushed one over another, as an iOS navigation stack: one at a time, the next in from the right while the last leaves by the left, back the other way, the box going from one's height to the other's (300ms; at once under reduced motion), so the sheet, popover or card that holds it grows or shrinks with them. The views are anything: each is a slot. SDropdownMenu's sheet is built on it.
+
+```vue
+<SPushView v-model:path="path" :title="titles[path.at(-1)]">
+  <template #default="{push}">
+    <button @click="push('account')">Account</button>
+  </template>
+  <template #account="{push, back}">…</template>
+  <template #password>…</template>
+</SPushView>
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `path` | `string[]` | — | The views pushed, by name, in order; empty, the root (`v-model:path`). Not given, the component keeps its own |
+| `defaultPath` | `string[]` | `[]` | Where to start, without `path` |
+| `title` | `string` | — | The current view's title, in its head |
+| `head` | `boolean` | `true` | The head below the root: SBackButton at the top left (8px from the edges) and the title |
+| `backLabel` | `string` | `'Back'` | The back button's accessible name |
+| `size` | `StemSize` | — | The back button's size (SModalButton's own, sm, when not given) |
+| `ui` | `{head?, view?}` | — | Classes on the head and on the view. The head's padding is `--s-push-inset` (8px): `ui.head: '[--s-push-inset:10px]'` |
+
+**Emits:** `update:path: [value: string[]]`. **Exposes:** `push(name)`, `back()`, `reset()`.
+
+**Slots:** one per view, named as the path's last name (`default` for the root); `view` for any view without a slot of its name (one slot for all: read `name` and `path`); `head` in place of the head. All get `{name, path, depth, push, back, reset}`. A view cannot be named `default`, `view` or `head`.
+
+- Navigating is setting the path: `push` and `back` from a slot's params, a link that sets `path` from outside, several steps at once. Longer or as long, the new view comes from the right; shorter, from the left.
+- If the focus was inside, it goes to the back button after a push and to the component after going back.
+- It draws nothing of its own but the head: no ground, no padding.
+
+## SBackButton
+
+SCloseButton's twin for the way back: an SModalButton with the app's left caret (`ui.icons.chevronLeft`), soft as the X. SDropdownMenu's sheet shows it at the top left of a submenu's view.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` | `string` | `'Back'` | Accessible name (aria-label), not shown |
+| `icon` | `string` | `ui.icons.chevronLeft` | This button's icon |
+
+Everything else passes through to SModalButton.
+
+## SOkButton
+
+SCloseButton's twin: `SModalButton` with the app's check icon (`appConfig.ui.icons.check`, else `i-ph-check-bold`), primary and solid. The "done" control of a surface that stays open while its reader chooses.
+
+| Prop | Type | Default | Meaning |
+|------|------|---------|---------|
+| `label` | `string` | `'OK'` | Accessible name (`aria-label`), never shown |
+| `icon` | `string` | `appConfig.ui.icons.check` | This button's icon; for every check of the app, set `ui.icons.check` in `app.config.ts` (Nuxt UI's ticks read it too) |
+
+**Passes through:** everything else, to SModalButton and SButton. No slots. Same size and padding as SCloseButton at the same `size`.
+
+- SModal and SModalHeader draw it on the left of the X with `ok` (true, or its accessible name), the X's size and a seventh of their height from it; the title and the description give it the room. SModal emits `ok`, then closes (`close`, `update:open`); SModalHeader only emits `ok`.
+- SDropdownMenu's sheet shows it with `keep-open` (`:ok="false"` hides it, `ok` alone shows it without), and emits `ok`; the select sheets show it with `multiple`.
+
+```vue
+<SModal v-model:open="open" ok title="Columns" @ok="apply">…</SModal>
 ```
 
 ## SCopyButton
@@ -244,17 +306,36 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 
 ## SSelect, SSelectMenu, SInputMenu
 
-`USelect`, `USelectMenu` and `UInputMenu` on the scale: the trigger and the menu's items.
+`USelect`, `USelectMenu` and `UInputMenu` on the scale: the trigger and the menu's items. Below `sm` the menu is a sheet from the bottom instead.
 
-**Props:** the scale props only (no default shift); SSelectMenu also takes `embedded` (`boolean`, default `false`: the trigger only, see *Embedded fields*). Everything else passes through with every slot.
+| Prop | Type | Default | Meaning |
+|------|------|---------|---------|
+| scale props | | none (no default shift) | For the trigger and the menu's items |
+| `sheet` | `boolean` | `true` | A sheet on a phone (`usePhone`); `false`: the menu everywhere |
+| `title` | `string` | — | The sheet's title; without one, the label of the `UFormField` around the field, else the `placeholder` |
+| `description` | `string` | — | Under the sheet's title |
+| `embedded` | `boolean` | `false` | SSelectMenu only: the trigger only, see *Embedded fields* |
+
+**Passes through:** every other prop and event of the Nuxt UI component, and every slot; the item slots go to the sheet too. The wrappers declare the props the sheet reads (`items`, `modelValue`, `defaultValue`, `multiple`, `valueKey`, `labelKey`, `descriptionKey`, `selectedIcon`, `open`, `defaultOpen`; SSelectMenu and SInputMenu also `by`, `filterFields`, `ignoreFilter`, `createItem`; SSelectMenu `searchInput`) and hand them on unchanged.
 
 - The trigger is as tall as an SInput (md: 36px); the items are controls of the same size.
 - The menu floats in a portal, out of reach of the trigger's classes: the scale classes are added to `ui.content` as well (`stemMenuClasses`; a `ui.content` given by the caller is kept). The menu never takes the pill: a `rounded` trigger opens a squircle menu.
 - An `iconSize` given as a CSS length is set inline on the trigger only; the menu takes tokens.
 - SInputMenu with `multiple` holds its tags as SInputTags does (the same pills, a seventh of their height apart); the field's height becomes a minimum, as tall with tags as without. The tags' padding-y there follows the size only, not `space-y`.
 
+- The sheet (SSelectSheet, an SModal: compact header, no footer) draws the same `items` in 48px rows in bands, as SDropdownMenu's sheet (lines above, below and between the rows, 12px between two bands, a `label` heading its band, the first band right under the header; no tap highlight, a disabled row's content at 30%, icons on the label's line beside a description; without a header the check and the X at the header's size, 10px from the edges): plain values or objects, flat or in groups, `label` headings, `separator`s, `disabled`, `icon`, `avatar` or `chip`, the description; a tick on what is chosen. Without a title (and without a search) it has no header, only a close button at the top right. The scale props do not reach it, and `virtualize` does not apply: every row is rendered.
+- One choice closes the sheet. With `multiple` every tap sets or clears a tick and the sheet stays open; its check (SOkButton, on the left of the X), its X, Esc or a tap outside close it. Each tap is already the value: the check only closes.
+- SSelectMenu's search is a bar fixed under the sheet's header (none with `:search-input="false"`), and the sheet is then 85svh tall, so the list does not jump as it narrows. It filters as the menu does (`filter-fields`, `ignore-filter` with `v-model:search-term`), empty again at every opening; `searchInput.placeholder` is its placeholder. It takes the focus, and the phone's keyboard, only with `:search-input="{autofocus: true}"`. `create-item` adds the row that creates what was typed (`@create`); creating closes the sheet, or with `multiple` empties the search.
+- SInputMenu's field is not typed into on a phone (`readonly`): a tap opens the sheet, whose search bar takes the focus and the keyboard once the sheet is in place (the focus is held from the tap by an invisible input, which iOS needs to raise the keyboard after the animation). With `mode="autocomplete"` there is no sheet: that is a text with suggestions, and keeps its menu.
+- The menu's slots fill the sheet's rows, with the same names and params: `item`, `item-leading`, `item-label`, `item-description`, `item-trailing`, `content-top`, `content-bottom`, `empty`, `create-item-label`. `ui` holds the sheet's own classes under the menu's keys; a whole-row `item` slot draws its own tick. The rows' variables are `--s-text` 16px, `--s-icon-size` 20px, `--s-gap` 12px, `--s-px` 16px.
+- In the sheet the rows are `role="option"` with `aria-selected`, in a `listbox`. Opening, the sheet itself takes the focus (or the search, as above); the arrows, Home and End move through the rows, from the search too, and Enter in the search chooses the first row found.
+- A choice made in the sheet emits `update:modelValue` and `change`, and tells the `UForm` around it (`change`, `input`), as one made in the menu. `modelModifiers` are not applied to it.
+- The field is always handed its value and its open state by the wrapper (the parent's, or the wrapper's own when not modelled), so `default-value` and `default-open` work as before; on a phone the menu is held shut and its opening asks for the sheet. The component has two roots (the field, and the sheet when on a phone).
+- `usePhone` is false on the server and until mounted: the menu's field renders first, the sheet takes over on a phone.
+
 ```vue
 <SSelect v-model="status" :items="['Todo', 'Done']" placeholder="Status"/>
+<SSelectMenu v-model="tags" multiple :items="allTags" title="Tags" create-item @create="addTag"/>
 <SSelectMenu v-model="owner" :items="people" value-key="id" size="sm" icon="i-ph-user"/>
 <SInputMenu v-model="city" :items="cities" placeholder="City"/>
 ```
@@ -300,20 +381,31 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 | `arrow` | `boolean \| Record<string, unknown>` | — | `true`: Stem's arrow; an object is Reka's arrow props laid over it |
 | `content` | `Record<string, unknown>` | — | Reka's content props; with an arrow, `arrowPadding: 16` is added unless given |
 | `items` | `DropdownMenuItem[] \| DropdownMenuItem[][]` | `[]` | The dropdown's and the sheet's |
+| `sheetItems` | `DropdownMenuItem[] \| DropdownMenuItem[][]` | — | The sheet's own items, in place of `items`: a set for the phone alone |
 | `sheet` | `boolean` | `true` | A sheet on a phone (`usePhone`); `false`: the dropdown everywhere |
 | `title` | `string` | — | The sheet's title (the dropdown has none) |
 | `description` | `string` | — | Under the sheet's title |
+| `keepOpen` | `boolean` | `false` | The menu stays open when a checkbox is chosen (several choices in one visit); commands and links still close it. Dropdown and sheet alike |
+| `ok` | `boolean \| string` | `keepOpen` | The sheet's check on the left of its X (SOkButton), which closes it; a string is its accessible name |
+| `headerSeparator` | `boolean` | `false` | A line under the sheet's header (with a `title`) |
 | `open` | `boolean` | `undefined` | Controlled state (`v-model:open`); given without a listener, it holds the menu as it is |
 | `defaultOpen` | `boolean` | `false` | |
 
-**Emits:** `update:open: [value: boolean]`.
+**Emits:** `update:open: [value: boolean]`, `ok` (the sheet's check).
 
-**Passes through:** every other `UDropdownMenu` prop, event and slot (item slots, `content-top`…), to the dropdown only.
+**Passes through:** every other `UDropdownMenu` prop and event, to the dropdown only; the slots, to the dropdown and to the sheet.
 
 - The scale classes go on `ui.content` (the menu is in a portal; `stemMenuClasses`, so never the pill); the trigger is whatever the default slot holds and is not touched.
 - An item is as tall as an input of the size (md: 36px): the menu has no space-y shift of its own.
 - Only scale tokens reach the menu: an `iconSize` given as a CSS length is not applied.
-- The sheet is an SModal (compact header with its line, no footer) that draws its rows itself, 56px tall, from the same `items`: commands (`onSelect`), links (`to`, `href`), checkboxes (`checked`, `onUpdateChecked`, a tick when on), `label` headings, `separator`s, groups, `color: 'error'`, `disabled`, `icon` or `avatar`, `description`; an item's `children` follow it, set in, under the item as a heading. Choosing a row closes the sheet. Without a `title` it has no header, only a close button at the top right. The named slots and the scale props do not reach it.
+- The sheet is an SModal (compact header, no footer; `header-separator` for a line under it) that draws its rows itself from `sheet-items`, else from the same `items`: commands (`onSelect`), links (`to`, `href`), checkboxes (`checked`, `onUpdateChecked`, a tick when on), `label` headings, `separator`s, groups, `color: 'error'`, `disabled`, `icon` or `avatar`, `description`. Without a `title` it has no header, only a close button at the top right. The scale props do not reach it.
+- The sheet's rows are 48px tall, edge to edge on the elevated ground, in bands: a line above, below and between two rows (iron at 20%, in both themes). A band ends at a group's end, at a `separator` and at a `label`, which heads the band after it: 12px of the sheet's ground between two bands, 24px above a heading and 6px under it. The first band stands right under the header (or under the close button's line), with no space above. A `color: 'error'` row stands on the error's tint. A `disabled` row keeps its ground and has its content at 30%. With a `description` the row's icons stand on the label's line, not half way down the two. No hover: pressed, a row darkens. Without a `title` the close button (and the check, and a submenu's back button) are the header's own size (md) and as far from the edges (10px).
+- In the sheet an item with `children` is a row with a caret that pushes its children in as a view of their own (SPushView), from the right, over the last one, the sheet growing or shrinking to the new height (300ms; at once under reduced motion). The view starts with its head: a back button (SBackButton, at the top left as the X at the top right; `back-label` is its accessible name) and the item's label. Submenus nest; each opening starts from the menu's own items. The right arrow enters a focused row's submenu, the left one goes back. The row's caret is `ui.icons.chevronRight`, the back button's `ui.icons.chevronLeft`.
+- Choosing an item closes the menu, in both forms, unless it is kept open: by `keep-open` (checkboxes only), by the item's own `keepOpen: true` (any item; `false` closes a checkbox under `keep-open`), or by an `onSelect` that calls `event.preventDefault()`, as in Reka. A checkbox gets its `onSelect` and its `onUpdateChecked` both. A kept-open sheet closes with its check (`ok`), its X, Esc or a tap outside.
+- The dropdown's slots fill the sheet's rows too, with the same names and params: `item`, `item-leading`, `item-label`, `item-description`, `item-trailing`, the ones an item names with `slot` (`<slot>`, `<slot>-leading`, `<slot>-label`, `<slot>-description`, `<slot>-trailing`), `content-top` and `content-bottom` (`{sub}`: true in a submenu's view). `active` is always false and `ui` holds the sheet's own classes under the dropdown's keys (`itemLeadingIcon`, `itemWrapper`, `itemLabel`, `itemDescription`, `itemTrailing`, `itemTrailingIcon`…). A whole-row slot (`item`, `<slot>`) draws its own tick. What a slot draws on the scale's variables is sized as the rows: `--s-text` 16px, `--s-icon-size` 20px, `--s-gap` 12px, `--s-px` 16px. `label` items take the same slots.
+- The sheet's own parts have slots as well: `sheet-title` and `sheet-description` (in place of the props; `sheet-title` alone gives the sheet its header), `sheet-actions` (buttons on the left of the check and the X, with a header), `sheet-head` (a submenu's head, in place of the back button and the name: `{item, name, path, depth, push, back, reset}`, `item` the submenu's own). The tick and a submenu's caret come after `item-trailing`; a whole-row slot replaces them too.
+- The rows take no tap highlight from the browser (on a phone a rounded box over a square row): pressed, they darken.
+- In the sheet a checkbox row is a button with `role="checkbox"` and `aria-checked` (the sheet is a dialog, not a menu). Opening, the sheet itself takes the focus, not its close button; Tab, the arrows, Home and End move through the rows.
 - `usePhone` is false on the server and until mounted: the dropdown renders first, the sheet takes over on a phone.
 
 ```vue
@@ -551,6 +643,7 @@ A sheet built on `USlideover`, with a header, a body and a footer.
 | `width` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' … '7xl' \| 'full' \| number` | `'xl'` | A Tailwind `max-w-*` step, `full`, or pixels |
 | `header` | `boolean` | `true` | Render the header |
 | `closeable` | `boolean` | `true` | The X in the header |
+| `ok` | `boolean \| string` | — | A primary check on the left of the X (SOkButton), which emits `ok` and closes; a string is its accessible name |
 | `footer` | `boolean` | `true` | Render the footer |
 | `headerCompact` | `boolean \| 'mobileOnly'` | — | Icon inline with the title; `'mobileOnly'`: below sm only |
 | `headerWrap` | `boolean` | — | The title wraps instead of being cut |
@@ -564,7 +657,9 @@ A sheet built on `USlideover`, with a header, a body and a footer.
 | `ui` | `Partial<Record<'content' \| 'header' \| 'body' \| 'footer', string>>` | — | Classes added to the slideover's own |
 | `content` | `Record<string, unknown>` | — | USlideover's `content` (Reka's DialogContent props and events, as `onOpenAutoFocus`), laid under the modal's own: its `style` is merged, and keeps the width, the radius and `--s-modal-p` |
 
-**Emits:** `close`, `update:open: [value: boolean]` (closing emits both).
+**Emits:** `close`, `update:open: [value: boolean]` (closing emits both), `ok` (the header's check; the modal then closes).
+
+- With `:header="false"` (and no `header-separator` nor `after-header`) the modal has no header at all, and no close button of Nuxt UI's: what closes it is in its body (an SCloseButton), or Esc and a tap outside.
 
 **Slots:** `default` (the trigger; optional), `title`, `description`, `actions` (header buttons beside the X), `after-header`, `body`, `footer` (params `{button, primary}`).
 
@@ -597,11 +692,12 @@ The modal's header. Used by SModal; reads the scale from its parent (it takes no
 | `icon` | `string` | — | 40px above the title; 24px inline when compact |
 | `compact` | `boolean \| 'mobileOnly'` | — | The icon inline with the title |
 | `closeable` | `boolean` | `true` | Shows an SCloseButton |
+| `ok` | `boolean \| string` | — | Shows an SOkButton on the left of the X |
 | `disabled` | `boolean` | `false` | Disables the close button |
 | `wrap` | `boolean` | — | The title on as many lines as it needs |
 | `buttons` | `{size?, spaceX?, spaceY?}` | — | The scale of the close and the actions at once: `size` (the modal's by default; a size or a shift from it), `spaceX`, `spaceY` |
 
-**Emits:** `close`. **Slots:** `title`, `description`, `actions`.
+**Emits:** `close`, `ok`. **Slots:** `title`, `description`, `actions`.
 
 - The actions and the close sit in an `SScale` of the buttons' size, a seventh of their height apart (`modalButtonGap`; md modal: md buttons, 32px tall, 4.6px), the modal's padding from the text.
 - Their row is as tall as the title's line (1.25 × the title's text) and they overhang it equally above and below, so the header is no taller for them.
@@ -809,7 +905,7 @@ A dropdown filter: a chip, a menu of options and a reset button.
 - The reset (X) shows on a partial multiple selection and animates its width; the menu is anchored to the whole pill, so it does not move.
 - Without its label text (an `icon` or the `chip` slot, while filtering) the chip shows the label in a tooltip.
 - Attributes land on the root pill (`inheritAttrs: false`).
-- The menu is an SDropdownMenu with the chip's scale, never its pill. Below `sm` it is therefore SDropdownMenu's sheet, which draws its own rows: the options with their icons and ticks, without the counts and the `item` / `leading` slots, and it closes on each choice. SSearchOrder's menu does the same.
+- The menu is an SDropdownMenu with the chip's scale, never its pill. Below `sm` it is therefore SDropdownMenu's sheet, titled by the `label`, with the same rows: counts, ticks, group headers and the `item` / `leading` slots. A multiple selection keeps it open (its check, on the left of the X, or the X close it); a single choice and "All" close it, as in the dropdown. SSearchOrder's menu is a sheet titled by its `label` too, and closes on the choice.
 
 ```vue
 <SSearchFilter v-model="status" label="Status" :counts="{active: 12, done: 5}"
@@ -901,7 +997,7 @@ Whether the primary pointer hovers and is precise (`(hover: hover) and (pointer:
 function usePhone(): Ref<boolean>
 ```
 
-Whether the window is narrower than the theme's `sm` breakpoint, where SModal is a sheet from the bottom. Read from `--breakpoint-sm` on the root element (40rem if the theme has none). False on the server and until mounted. SDropdownMenu reads it.
+Whether the window is narrower than the theme's `sm` breakpoint, where SModal is a sheet from the bottom. Read from `--breakpoint-sm` on the root element (40rem if the theme has none). False on the server and until mounted. SDropdownMenu, SSelect, SSelectMenu and SInputMenu read it.
 
 ### searchBarContext
 
@@ -917,7 +1013,7 @@ Whether the window is narrower than the theme's `sm` breakpoint, where SModal is
 - the input container: `inputContainerClasses`, `inputIconColors`, types `InputColor`, `InputVariant`, `ContainerClasses`;
 - the embedded field: `embeddedBase`, `embeddedUi`;
 - the arrow: `stemArrow`, `stemArrowProps`, `arrowShape`, `STEM_ARROW_SHAPE`, `STEM_ARROW_PADDING`;
-- all 37 components: SModal, SModalHeader, SModalFooter, SModalButton, SCloseButton, SConfirmModal, SAlertModal, SButton, SCopyButton, SBadge, SInput, STextarea, SSelect, SSelectMenu, SInputMenu, SInputTags, SDropdownMenu, SPopover, STooltip, SArrow, STabs, SCheckbox, SSwitch, SRadioGroup, SAlert, SLabel, SHint, SEmpty, SSpinner, SIcon, SColorPicker, SScrollArea, SScale, SSearchBar, SSearchChip, SSearchFilter, SSearchOrder;
+- all 40 components: SPushView, SModal, SModalHeader, SModalFooter, SModalButton, SCloseButton, SOkButton, SBackButton, SConfirmModal, SAlertModal, SButton, SCopyButton, SBadge, SInput, STextarea, SSelect, SSelectMenu, SInputMenu, SInputTags, SDropdownMenu, SPopover, STooltip, SArrow, STabs, SCheckbox, SSwitch, SRadioGroup, SAlert, SLabel, SHint, SEmpty, SSpinner, SIcon, SColorPicker, SScrollArea, SScale, SSearchBar, SSearchChip, SSearchFilter, SSearchOrder;
 - `labelColors` and the types `LabelColor`, `LabelSize`, `HintColor`, `HintSize`, `SSearchFilterOption`, `SSearchFilterGroup`, `SearchTintColor`;
 - the composables: `useConfirmModal`, `useAlertModal`, `useStemScale` (with `STEM_SCALE`, `stemScaleKeys`), `useHoverPointer`, `usePhone`;
 - the icon loader: `STEM_ICON_LOADER`, type `StemIconLoader`.

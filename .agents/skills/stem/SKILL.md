@@ -69,9 +69,9 @@ When a Stem component exists for a given purpose, always prefer it over the raw 
 | `UButton`     | `SButton`    | Scale props, loading spinner, confirm dialogs, caret, icons on both sides. `square`: 1:1, icon only; with `rounded` a circle |
 | `UBadge`      | `SBadge`     | Scale props; a pill by default, space-y a step below the size (sm: 28px); icons on both sides |
 | `UInput`, `UTextarea` | `SInput`, `STextarea` | Scale props; border and focus never change the field's size |
-| `USelect`, `USelectMenu`, `UInputMenu` | `SSelect`, `SSelectMenu`, `SInputMenu` | Scale props, on the trigger and on the menu's items; the menu stays a squircle under a pill trigger. `SInputMenu` with `multiple` holds its tags as SInputTags does: pills, field as tall with tags as without |
+| `USelect`, `USelectMenu`, `UInputMenu` | `SSelect`, `SSelectMenu`, `SInputMenu` | Scale props, on the trigger and on the menu's items; the menu stays a squircle under a pill trigger. `SInputMenu` with `multiple` holds its tags as SInputTags does: pills, field as tall with tags as without. Below `sm` the menu is a sheet from the bottom (`title`, `description`, same item slots; 48px rows in bands, as SDropdownMenu's sheet; search bar in the sheet for SSelectMenu and SInputMenu; `multiple` stays open); `:sheet="false"` keeps the menu |
 | `UInputTags` | `SInputTags` | Scale props; tags one line tall, so the field keeps its height, a seventh of their height apart (`tagGap`; SInputMenu `multiple` too) |
-| `UDropdownMenu` | `SDropdownMenu` | Items are controls of the scale; `arrow` draws Stem's arrow |
+| `UDropdownMenu` | `SDropdownMenu` | Items are controls of the scale; `arrow` draws Stem's arrow; below `sm` a sheet from the bottom (`title`, `description`, same slots; rows in bands, submenus pushed in as views; `sheet-items` for a set of its own); `keep-open` for several checkboxes in one visit |
 | `UPopover`, `UTooltip` | `SPopover`, `STooltip` | `arrow` draws Stem's arrow (rounded tip, sides curving into the edge) instead of Reka's V, 16px off the corners; everything else passes through |
 | `UTabs` | `STabs` | Each tab is a button of the same size in every way (height, padding, squircle, weight); the pill list wraps them with a 2px inset, concentric (a button plus 4px tall). A tab's badge is an SBadge a size below the tab's, with its defaults (pill, space-y -1) and space-x -1 (xs: 4px), soft (no border; in the active tab its text takes the tab's), its padding-y given back as a negative margin-y, so the tab keeps its height (an xs badge, 20px, in an sm tab) |
 | `UCheckbox`, `USwitch`, `URadioGroup` | `SCheckbox`, `SSwitch`, `SRadioGroup` | Box/track/dot as big as the size's icon, row as tall as a button |
@@ -79,7 +79,7 @@ When a Stem component exists for a given purpose, always prefer it over the raw 
 | — | `SLabel` | An icon and a text on the scale (a date, a duration, a count): a `<span>`, so it fits in a button or a menu item; `color` (none: the container's), `trailing`, `wrap`; one line truncated by default; xs by default |
 | — | `SHint` | An SLabel: one small line telling where a rule applies: `color` (muted default, primary, info, success, warning, danger) with its own icon, `icon` for another; xs by default. `icon-size` changes only the icon: the lines keep the size's icon height and the icon stays centred on the first one |
 | `UModal` / `USlideover` | `SModal` | Structured header/body/footer, responsive slide animation, close handling |
-| header buttons | `SModalButton`, `SCloseButton` | Thin wrappers of SButton: soft, pill, space-y one step below, padding-x in proportion to the height (padding-y + height / 7) |
+| header buttons | `SModalButton`, `SCloseButton`, `SOkButton`, `SBackButton` | Thin wrappers of SButton: soft, pill, space-y one step below, padding-x in proportion to the height (padding-y + height / 7) |
 | custom spinner | `SSpinner`  | Follows the ambient icon size; `size` takes a scale token |
 | `UIcon` (for local SVGs) | `SIcon` | Inline SVG rendering with currentColor, loader provided by the consumer app |
 | custom search/filter UI | `SSearchBar` + `SSearchFilter` + `SSearchOrder` | Responsive search with collapsible filters; chips and menus on the scale |
@@ -305,7 +305,7 @@ Without a label the button keeps padding-x and padding-y, as tall as with a labe
 
 ### SModalButton and SCloseButton
 
-`SModalButton` is SButton soft and `rounded`, `size` sm by default, with space-y one step below and padding-x its padding-y plus a seventh of its height, so it keeps its shape at every size (icon only: sm 36 × 28, md 46 × 36, lg 57 × 44; the gap the size's own) unless `space`, `space-x` or `space-y` is given. `SCloseButton` is SModalButton with an X and an accessible name (`label`, default from Nuxt UI's locale). Everything else passes through to SButton.
+`SModalButton` is SButton soft and `rounded`, `size` sm by default, with space-y one step below and padding-x its padding-y plus a seventh of its height, so it keeps its shape at every size (icon only: sm 36 × 28, md 46 × 36, lg 57 × 44; the gap the size's own) unless `space`, `space-x` or `space-y` is given. `SCloseButton` is SModalButton with an X and an accessible name (`label`, default from Nuxt UI's locale). `SOkButton` is its twin, primary and solid with a check (`label` 'OK'): SModal's `ok` puts it on the left of the X, emits `ok` and closes; SDropdownMenu's sheet shows it with `keep-open`, the select sheets with `multiple`. `SBackButton` is the way back, soft with a left caret (`label` 'Back'): at the top left of a pushed view (SPushView: views pushed one over another, as an iOS navigation stack, navigated by `v-model:path`; SDropdownMenu's sheet uses it for its submenus). Everything else passes through to SButton.
 
 ### Arrow
 

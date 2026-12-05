@@ -53,6 +53,7 @@ const items = computed(() => [
   >
     <SDropdownMenu
       v-model:open="open"
+      :title="label"
       :items="items"
       v-bind="menuScale"
       :content="{align: inPanel ? 'start' as const : 'end' as const, sideOffset: 3}"

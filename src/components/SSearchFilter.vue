@@ -339,6 +339,8 @@ const items = computed(() => {
           v-model:open="open"
           v-bind="menuScale"
           :arrow="arrow"
+          :title="label"
+          :ok="multiple"
           :items="(items as any)"
           :content="{align: alignEnd && !inPanel ? 'end' as const : 'start' as const, sideOffset: 3, updatePositionStrategy: 'always' as const, reference: rootEl}"
           :ui="{

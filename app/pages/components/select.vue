@@ -290,6 +290,30 @@ const tags: Tag[] = ['SSelect', 'SSelectMenu', 'SInputMenu']
     </ShowcaseSection>
 
     <ShowcaseSection
+        title="Foglio su telefono"
+        description="Sotto sm il menu dei tre è un foglio dal basso: il titolo è title, o la label del campo, o il placeholder. Una scelta chiude; con multiple ogni tocco mette o toglie la spunta e il foglio resta aperto. SelectMenu e InputMenu hanno la ricerca fissa in alto. Gli slot delle voci valgono nel foglio come nel menu. Stringi la finestra per vederlo."
+    >
+      <ShowcaseStage>
+        <UFormField label="Stato">
+          <SSelect v-model="single" :size="state.size" :items="items" description="La label del campo fa da titolo" class="w-52">
+            <template #item-trailing="{item}">
+              <span class="text-(--ui-text-muted) tabular-nums">{{ (item as any).value.length }}</span>
+            </template>
+          </SSelect>
+        </UFormField>
+        <UFormField label="SelectMenu multiple">
+          <SSelectMenu v-model="many" :size="state.size" multiple :items="items" value-key="value" title="Stati" placeholder="Scegli" class="w-52"/>
+        </UFormField>
+        <UFormField label="InputMenu">
+          <SInputMenu v-model="single" :size="state.size" :items="items" value-key="value" class="w-52"/>
+        </UFormField>
+        <UFormField label="sheet false">
+          <SSelect v-model="single" :size="state.size" :items="items" :sheet="false" class="w-52"/>
+        </UFormField>
+      </ShowcaseStage>
+    </ShowcaseSection>
+
+    <ShowcaseSection
         title="Stati"
         :description="`${tag}: vuoto, compilato, disabilitato, in caricamento ed evidenziato.`"
     >
