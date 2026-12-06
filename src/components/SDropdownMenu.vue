@@ -290,8 +290,26 @@ const dropdownItems = computed(() => (props.items as Nested[]).map(shape) as Dro
  it does not declare. */
 const trailed = (slotProps: unknown) => (slotProps as {item: DropdownMenuItem}).item
 
+/**
+ * The slots whose trailing part the wrapper draws: its own (TRAIL), and the
+ * ones named by an item that has a suffix or a switch — its end is drawn
+ * after the caller's `<slot>-trailing`, as the sheet does, so a suffix
+ * shows in both and is written in neither.
+ */
+const trails = computed(() => {
+  const named = new Set<string>()
+  const walk = (item: Nested) => {
+    if (Array.isArray(item)) return item.forEach(walk)
+    if (item.slot && (isSwitch(item) || item.suffix)) named.add(item.slot as string)
+    ;(item.children as Nested[] | undefined)?.forEach(walk)
+  }
+  ;(props.items as Nested[]).forEach(walk)
+  return [TRAIL, ...named]
+})
+
 /** The dropdown's slots but the ones the wrapper fills itself. */
-const passed = computed(() => Object.keys(slots).filter(name => !name.startsWith(TRAIL)))
+const passed = computed(() => Object.keys(slots).filter(name =>
+  !name.startsWith(TRAIL) && !trails.value.some(trail => name === `${trail}-trailing`)))
 
 /**
  * In the sheet, as in the dropdown: the item gets its select, a checkbox
@@ -544,8 +562,8 @@ const sheetContent = {
     <template v-for="part in ['leading', 'label', 'description'].filter(part => $slots[`item-${part}`])" :key="part" #[`${TRAIL}-${part}`]="slotProps">
       <slot :name="`item-${part}`" v-bind="slotProps ?? {}"/>
     </template>
-    <template #[`${TRAIL}-trailing`]="slotProps">
-      <slot name="item-trailing" v-bind="slotProps ?? {}"/>
+    <template v-for="trail in trails" :key="trail" #[`${trail}-trailing`]="slotProps">
+      <slot :name="trail === TRAIL ? 'item-trailing' : `${trail}-trailing`" v-bind="slotProps ?? {}"/>
       <span v-if="trailed(slotProps).suffix" class="text-(--ui-text-muted)">{{ trailed(slotProps).suffix }}</span>
       <UKbd v-for="(kbd, k) in trailed(slotProps).kbds ?? []" :key="k" :size="scale.size === 'xs' ? 'sm' : 'md'" v-bind="typeof kbd === 'string' ? {value: kbd} : kbd"/>
       <USwitch v-if="isSwitch(trailed(slotProps))" :model-value="!!trailed(slotProps).checked" size="sm" tabindex="-1" aria-hidden="true" class="pointer-events-none py-0"/>
