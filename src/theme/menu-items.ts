@@ -10,14 +10,36 @@ import {stemScaleIcon, stemSizeClass, stemSizes, type StemSize} from './scale'
  * The highlight is the item's own background (squircle), not Nuxt UI's
  * ::before (which can only be plainly rounded).
  */
+/**
+ * The menu's own corners, taken by what is inside a menu that has an arrow
+ * and so does not clip (see `content`): its list, and SelectMenu's focus
+ * scope, which stands between the two.
+ */
+// Written out: Tailwind reads only literals.
+export const menuArrowCorners = '[[data-slot=content]:has(>span>[data-slot=arrow])_&]:rounded-[inherit] [[data-slot=content]:has(>span>[data-slot=arrow])_&]:[corner-shape:inherit]'
+
 export const menuItemSlots = {
-  content: 's-floating-menu s-corner-outer',
+  // With an arrow the menu does not clip: the arrow hangs outside it, and
+  // while the menu scales in or out (a transform: the menu becomes the
+  // arrow's containing block) Nuxt UI's `overflow-hidden` cut it off — it
+  // popped in once the animation was over. The list clips itself instead,
+  // to the menu's own corners.
+  content: 's-floating-menu s-corner-outer has-[>span>[data-slot=arrow]]:overflow-visible',
+  viewport: menuArrowCorners,
+  // Stem's arrow, outlined as the floating menu's ring (see popover.ts).
+  arrow: 'fill-(--ui-bg) stroke-black/10 dark:stroke-white/10',
   group: 'p-1',
-  item: 'cursor-pointer items-center font-normal s-corner before:hidden data-disabled:opacity-50',
+  // With a description the item's icons stand on its label's line (the
+  // line is as tall as the icon), not halfway down the two.
+  item: 'cursor-pointer items-center has-data-[slot=itemDescription]:items-start font-normal s-corner before:hidden data-disabled:opacity-50',
   itemLeadingIcon: '',
   // The optical label trim on the side of the leading icon or avatar;
-  // `alone` without (written out: Tailwind reads only literals).
-  itemLabel: 'ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=itemLeadingIcon]+[data-slot=itemWrapper]_&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=itemLeadingAvatar]+[data-slot=itemWrapper]_&]:ms-[calc(var(--s-label-icon-start,0em)*-1)]',
+  // `alone` without (written out: Tailwind reads only literals). On the
+  // wrapper, not the label: the description under it starts where the
+  // label does, and the shift is in the item's own text size for both.
+  itemWrapper: 'ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=itemLeadingIcon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=itemLeadingAvatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)]',
+  // A step of the text scale (2px) below the label.
+  itemDescription: 'text-[length:calc(var(--s-text)-2px)]',
 }
 
 /** The highlighted, not-yet-chosen item: what a pointer or the keyboard is on. */

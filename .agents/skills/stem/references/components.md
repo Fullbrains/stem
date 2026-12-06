@@ -329,6 +329,7 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
 - SInputMenu's field is not typed into on a phone (`readonly`): a tap opens the sheet, whose search bar takes the focus and the keyboard once the sheet is in place (the focus is held from the tap by an invisible input, which iOS needs to raise the keyboard after the animation). With `mode="autocomplete"` there is no sheet: that is a text with suggestions, and keeps its menu.
 - The menu's slots fill the sheet's rows, with the same names and params: `item`, `item-leading`, `item-label`, `item-description`, `item-trailing`, `content-top`, `content-bottom`, `empty`, `create-item-label`. `ui` holds the sheet's own classes under the menu's keys; a whole-row `item` slot draws its own tick. The rows' variables are `--s-text` 16px, `--s-icon-size` 20px, `--s-gap` 12px, `--s-px` 16px.
 - In the sheet the rows are `role="option"` with `aria-selected`, in a `listbox`. Opening, the sheet itself takes the focus (or the search, as above); the arrows, Home and End move through the rows, from the search too, and Enter in the search chooses the first row found.
+- `arrow` (true) on SSelect, SSelectMenu and SInputMenu draws Stem's arrow, as on SDropdownMenu (an object is Reka's arrow props laid over it; `arrowPadding: 16` is added to `content` unless given). A menu with an arrow does not clip (`overflow-visible`): its list takes the menu's corners instead, so the arrow shows from the first frame of the opening animation.
 - A choice made in the sheet emits `update:modelValue` and `change`, and tells the `UForm` around it (`change`, `input`), as one made in the menu. `modelModifiers` are not applied to it.
 - The field is always handed its value and its open state by the wrapper (the parent's, or the wrapper's own when not modelled), so `default-value` and `default-open` work as before; on a phone the menu is held shut and its opening asks for the sheet. The component has two roots (the field, and the sheet when on a phone).
 - `usePhone` is false on the server and until mounted: the menu's field renders first, the sheet takes over on a phone.
@@ -420,6 +421,7 @@ Copies a text to the clipboard and shows a check in place of its icon while the 
   In the dropdown an item with a `suffix` or a `switch` and no `slot` of its own is drawn through an internal slot (`s-menu-trail`): `item`, `item-leading`, `item-label`, `item-description` and `item-trailing` still fill it, then come the suffix, the `kbds`, the switch or the submenu's caret. With a `slot` of its own, its `<slot>-trailing` draws the end.
 - A sheet closing on a choice hands over to what the choice opens (a modal): the item runs first, in the tap; the next dialog waits for the sheet's leave (`data-s-sheet-handover` on the root, `sheetHandover()`, a rule in `base.css`) instead of crossing it; and the sheet does not take the focus back to its trigger when something else has it by then. For a modal with a field, call `holdFocus()` in the item's `onSelect` and `focusInPlace(() => input)` once the modal opens: on iOS the keyboard comes up only for a focus that started in the tap. Both are exported, with `releaseFocus()`.
 - In the sheet a checkbox row is a button with `role="checkbox"` and `aria-checked` (the sheet is a dialog, not a menu). Opening, the sheet itself takes the focus, not its close button; Tab, the arrows, Home and End move through the rows.
+- In the dropdown an item with a `description` has its icon and its end (suffix, shortcuts, caret) on the label's line, not halfway down; the description is a text step (2px) below the label and starts where the label does; a `color: 'error'` item's description is the error's at 75%. What ends an item stands twice the gap from the label (16px at md). The description's size and alignment hold in the selects' menus too.
 - `usePhone` is false on the server and until mounted: the dropdown renders first, the sheet takes over on a phone.
 
 ```vue
@@ -460,7 +462,7 @@ The SVG Reka renders as the arrow of a popover, tooltip or menu. Not used direct
 **Props:** none. It reads `class`, `width`, `height` and `data-slot` from its attributes (Reka's), and draws `STEM_ARROW_SHAPE`.
 
 - Reka's arrow points down: the shape, drawn pointing up, is flipped.
-- The fill and stroke come from the overlay theme's `arrow` slot: Stem sets `fill-(--ui-bg) stroke-black/10 dark:stroke-white/10` for popover, dropdown menu and context menu; a tooltip keeps Nuxt UI's own.
+- The fill and stroke come from the overlay theme's `arrow` slot: Stem sets `fill-(--ui-bg) stroke-black/10 dark:stroke-white/10` for popover, dropdown menu, the selects' menus and context menu; a tooltip keeps Nuxt UI's own.
 - The outline is a 2px line under the fill, clipped above the surface's own ring.
 
 ## STabs

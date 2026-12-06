@@ -2,6 +2,7 @@
 import {computed, useAttrs} from 'vue'
 import {stemScaleClasses, stemScaleStyle, type StemScaleProps, stemScaleDefaults, stemMenuClasses} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {stemArrowProps} from '../arrow'
 import {useSelectSheet, call, selectSheetDefaults, selectSheetMenuDefaults, type SelectSheetProps, type SelectSheetMenuProps} from '../select-sheet'
 import SSelectSheet from './SSelectSheet.vue'
 
@@ -33,6 +34,10 @@ defineOptions({inheritAttrs: false})
 const props = withDefaults(defineProps<StemScaleProps & SelectSheetProps & SelectSheetMenuProps>(), {...stemScaleDefaults, ...selectSheetDefaults, ...selectSheetMenuDefaults})
 const attrs = useAttrs()
 
+// `arrow` (true; bare, it comes as ''): Stem's arrow, kept off the corners
+// (see SPopover).
+const arrowed = computed(() => stemArrowProps(attrs.arrow === '' ? true : attrs.arrow, attrs.content))
+
 const scale = useStemScale(props)
 const scaleClasses = computed(() => stemScaleClasses(scale.value))
 const resolvedStyle = computed(() => stemScaleStyle(scale.value))
@@ -58,6 +63,8 @@ const fieldAttrs = computed(() => sheet.asSheet.value
   <UInputMenu
       :size="scale.size"
       v-bind="{...$attrs, ...fieldAttrs}"
+      :arrow="arrowed.arrow as any"
+      :content="arrowed.content as any"
       :items="(items as any)"
       :model-value="(sheet.value.value as any)"
       :multiple="multiple"
