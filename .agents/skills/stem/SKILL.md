@@ -272,7 +272,7 @@ Stem uses Phosphor Icons (`@iconify-json/ph`) as its icon set, mapped via `stemI
 
 ### SBadge
 
-`UBadge` on the Stem scale, with the same text, icon, padding-x, gap as an SButton of the size. Default `rounded` (pill) and `space-y="-1"`: a step tighter than the size's own (sm: 6px, 28px tall; `space-y="-1"` written on it is the same, `-2` a step tighter). `:rounded="false"` for a squircle. Icons on both sides (`icon`, `trailing-icon`); no caret.
+`UBadge` on the Stem scale, with the same text, icon, padding-x, gap as an SButton of the size. Default `rounded` (pill) and `space-y="-1"`: a step tighter than the size's own (sm: 6px, 28px tall; `space-y="-1"` written on it is the same, `-2` a step tighter). `:rounded="false"` for a squircle. Icons on both sides (`icon`, `trailing-icon`); no caret. Soft and subtle in success, info, warning or error: the text is the colour's 700 (300 in dark), readable on the /10 ground; no text override needed.
 
 ```vue
 <SBadge label="Bozza" icon="i-ph-file" size="sm"/>             <!-- pill, 28px -->

@@ -280,7 +280,7 @@ export const stemColors = {
 
 ### `badge.ts`
 
-`base: 's-corner font-normal'`, `variants.size: sizes` — a badge is a button's box. The label is `min-w-0`, clipped along the line only as a button's; its trim is decided by its siblings (`[[data-slot=leadingIcon]+&]:…`, `[[data-slot=leadingAvatar]+&]:…`, `[&:has(+[data-slot=trailingIcon])]:…`). Icon only: `px-(--s-px)! py-(--s-py)! mx-0!`. Colour compounds: solid (primary, neutral, secondary, error), outline (primary, neutral), soft, subtle; no hover states. The pill is SBadge's default, not the theme's.
+`base: 's-corner font-normal'`, `variants.size: sizes` — a badge is a button's box. The label is `min-w-0`, clipped along the line only as a button's; its trim is decided by its siblings (`[[data-slot=leadingIcon]+&]:…`, `[[data-slot=leadingAvatar]+&]:…`, `[&:has(+[data-slot=trailingIcon])]:…`). Icon only: `px-(--s-px)! py-(--s-py)! mx-0!`. Colour compounds: solid (primary, neutral, secondary, error), outline (primary, neutral), soft, subtle; no hover states. Soft and subtle in a status colour (success, info, warning, error) keep Nuxt UI's ground and ring, with the text at the colour's 700 (300 in dark): `text-(--ui-color-success-700) dark:text-(--ui-color-success-300)`, since the colour itself (500) is too light on its /10 ground. The pill is SBadge's default, not the theme's.
 
 ### `input-commons.ts`
 

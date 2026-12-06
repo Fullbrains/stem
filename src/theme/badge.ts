@@ -68,6 +68,29 @@ export default {
         bg-rose-600 dark:bg-rose-600
       `,
     },
+    // Soft and subtle in a status colour: the text two steps darker than the
+    // colour itself (700; 300 in dark), which on its own /10 ground was too
+    // light to read. Ground and ring stay Nuxt UI's.
+    {
+      color: 'success',
+      variant: ['soft', 'subtle'],
+      class: 'text-(--ui-color-success-700) dark:text-(--ui-color-success-300)',
+    },
+    {
+      color: 'info',
+      variant: ['soft', 'subtle'],
+      class: 'text-(--ui-color-info-700) dark:text-(--ui-color-info-300)',
+    },
+    {
+      color: 'warning',
+      variant: ['soft', 'subtle'],
+      class: 'text-(--ui-color-warning-700) dark:text-(--ui-color-warning-300)',
+    },
+    {
+      color: 'error',
+      variant: ['soft', 'subtle'],
+      class: 'text-(--ui-color-error-700) dark:text-(--ui-color-error-300)',
+    },
     {
       color: ['primary', 'neutral', 'secondary'],
       variant: 'soft',
