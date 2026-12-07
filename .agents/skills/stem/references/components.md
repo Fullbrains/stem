@@ -606,6 +606,107 @@ Empty state: a glyph, a label, an optional description and an action.
 <SEmpty label="Loading" loading orientation="horizontal" size="sm"/>
 ```
 
+## SList
+
+A list on the scale: it decides what is uniform across its rows, the rows draw it. Rows are `SListRow` (standard content) or `SListItem` (content of their own).
+
+| Prop | Type | Default | Meaning |
+|------|------|---------|---------|
+| scale props | | `size: 'md'` | A row's padding is its size's space (md: 8px), as a menu item's; text, icon, gap and the wash's radius follow. Not provided to controls inside the rows |
+| `preset` | `'nav' \| 'results' \| 'log' \| 'settings' \| string` | — | A named combination of the options below; each prop set on the list replaces the preset's |
+| `lines` | `1 \| 2 \| 3 \| 'all'` | `1` | Lines of the label: 1 fades out at the right (a mask), 2 and 3 clamp, `all` wraps |
+| `description-lines` | `0 \| 1 \| 2 \| 3 \| 'all'` | `2` | The same for the description; `0` hides it |
+| `actions` | `'hover' \| 'always' \| 'none'` | `'always'` | When a row's menu and `#actions` show. `hover`: with the pointer over the row, the keyboard inside it or a menu open, in the meta's place; always where there is no hover |
+| `separator` | `'between' \| 'every' \| false` | — | Lines between top-level items, or under every one (the last too). Never between a row and what is in its `#below` |
+| `gap` | space token | — | Space between items instead of lines (cards) |
+| `strong` | `boolean` | — | Semibold labels |
+| `dimmed` | `boolean` | — | Leading icons in the dimmed colour |
+| `touch` | `boolean` | — | Below lg, rows a size up with two steps more space |
+| `center` | `boolean` | — | Leading and trailing centred on the row, not on its first line |
+| `band` | `boolean` | — | The rows on a band: ground, a line above and below, edge to edge across `--s-gutter`; the header stays above it |
+| `gutter` | `boolean \| 'touch'` | — | Edge to edge across `--s-gutter` without the band's ground, rows keeping to the gutter, wash square. `touch`: below lg only |
+| `square` | `boolean` | — | Square corners on the rows' wash (a list running to the edges of its own box) |
+| `bleed` | `'x' \| 'y' \| 'both' \| 'top' \| 'bottom'` or an array | — | Pulled back by the rows' own padding, so their text lines up with the text around |
+| `meta-below` | `boolean` | — | Below sm a row's meta goes under its text |
+| `columns` | `string \| boolean` | — | A `grid-template-columns` every SListItem and the header share. Bare: the template is `--s-list-columns` set by class (responsive) |
+| `label`, `count` | `string`, `number` | — | The header: its name, how many (an SBadge) |
+| `header` | `'eyebrow' \| 'rule' \| 'title' \| 'pill'` | `'eyebrow'` | A quiet label; one with a line to the edge; a heading; a rounded button (`variant`: `soft` or `outline`) |
+| `collapsible` | `boolean` | — | The header is a button with a caret; `v-model:open` (open at first). The rows stay mounted |
+| `items` | `StemListRowItem[]` | — | Rows as data: SListRow's props, `key`, `children` |
+| `as` | `'ul' \| 'ol' \| 'div'` | `'ul'` | The element that holds the items; other attrs (a `role`, an `aria-label`) go to it, `class` and `style` to the list's box |
+
+**Slots:** `default` (the rows), `item` (`{item, index}`, for `items`), `label`, `header` (at the header's right; with `columns`, one child per column after the first).
+
+**Presets** (`stemListPresets`):
+
+| Preset | Options |
+|--------|---------|
+| `nav` | `size: 'sm'`, `spaceY: '+1'`, 1 line + 1, actions on hover, `touch`, `metaBelow` |
+| `results` | `size: 'md'`, `space: '2xl'`, 2 lines + 3, actions on hover, `separator: 'between'`, `strong`, `metaBelow` |
+| `log` | `size: 'sm'`, `spaceY: '+1'`, the whole text, no actions, `dimmed` |
+| `settings` | `size: 'sm'`, `spaceY: '+1'`, 1 line + 1, actions always, `separator: 'between'`, `strong`, `band`, `center` |
+
+An app adds its own, or corrects these, in `app.config.ts`:
+
+```ts
+export default defineAppConfig({
+  stem: {list: {presets: {reader: {size: 'sm', spaceY: '+1', strong: true, actions: 'hover', bleed: 'x'}}}},
+})
+```
+
+CSS variables: `--s-gutter` (the page's side padding, declared once by the app; 0 by default), `--s-list-wash`, `--s-list-wash-active`, `--s-list-tint`, `--s-list-measure` (the widest a row's text runs; none by default), `--s-list-columns`.
+
+## SListRow
+
+The standard row: an SListItem with a leading icon or avatar, a label, a description, and at the right a meta and the row's actions. Named as a menu item's parts are.
+
+| Prop | Type | Meaning |
+|------|------|---------|
+| `label`, `description` | `string` | |
+| `icon`, `avatar` | `string`, `AvatarProps` | The icon stands on the label's first line; an avatar (or a `#leading`) on the middle of the text |
+| `badge` | `string \| number \| BadgeProps` | Before the label |
+| `aside` | `string` | After the label on the same text, muted («tu», an author) |
+| `meta` | `string` | At the right: a date, an amount |
+| `to`, `href`, `target` | | A link: the label is the link and covers the whole row |
+| `@click` | | Without `to`: the label is a `<button>` covering the row |
+| `menu` | dropdown items | The three dots (an SDropdownMenu); `menu-title`, `menu-label` |
+| `active`, `checked`, `loading`, `disabled`, `tinted` | `boolean` | The open row; a mark at the right (`aria-pressed` on a button row); a spinner in the icon's place; half opacity, no link; set apart |
+| `lines`, `description-lines`, `actions` | | This row's, instead of the list's |
+| `icon-size`, `text-size` | | This row's, off the list's scale |
+| `nested` | `boolean` | A level in beside its parent (flat data): indented, no `between` line above |
+| `interactive` | `boolean` | Lights under the pointer though the row leads nowhere (its actions do) |
+| `children` | `StemListRowItem[]` | Rows under it, as data |
+
+**Slots:** `leading`, `eyebrow` (a line over the label: badges, a source), `badge`, `label`, `aside`, `description`, `actions` (shown as the list's `actions` says; mark one `data-pinned` to keep it visible), `trailing` (always shown, takes its own clicks), `below` (under the row, from where its text starts: more rows or anything else).
+
+## SListItem
+
+A place in a list with content of its own: the list's scale, padding, line and columns around a default slot.
+
+**Props:** `bare` (no padding), `nested`, `interactive`, `active`, `tinted`, `disabled`, `indent` (where `#below` starts). **Slots:** `default` (with `columns`, one cell per child), `below`. Attrs go to the row's box.
+
+Rows inside a `#below` are a level in: indented to the parent's text, never parted from it by a line, and the whole block lights under the pointer.
+
+## SBand
+
+The band alone, for what is not a list (a figure, a chart): `--ui-bg-elevated` at 60%, a line above and below, edge to edge across `--s-gutter` with its content back on it. `as` (default `div`).
+
+```vue
+<SList preset="nav" label="Oggi" header="rule" :items="chats"/>
+<SList preset="settings" label="Licenze" :count="6">
+  <SListRow label="Professional" :avatar="{text: 'P'}">
+    <template #below>
+      <SList preset="settings" :band="false">
+        <SListRow label="365 giorni" description="3 totali, 2 in uso">
+          <template #actions><SButton size="sm" label="Acquista"/></template>
+        </SListRow>
+      </SList>
+    </template>
+  </SListRow>
+</SList>
+<SBand class="py-4">…</SBand>
+```
+
 ## SSpinner
 
 Animated SVG spinner. Self-contained (its keyframes are in its own `<style>`): usable without the Stem module, from `@fullbrains/stem/components/SSpinner`.
@@ -1028,8 +1129,9 @@ Whether the window is narrower than the theme's `sm` breakpoint, where SModal is
 - the alert classes: `alertClasses`, `alertColors`, `alertVariants`, types `AlertColor`, `AlertVariant`;
 - the input container: `inputContainerClasses`, `inputIconColors`, types `InputColor`, `InputVariant`, `ContainerClasses`;
 - the embedded field: `embeddedBase`, `embeddedUi`;
+- the list: `stemListPresets`, `stemListDefaults`, `STEM_LIST`, types `StemListOptions`, `StemListContext`, `StemListLines`, `StemListActions`, `StemListSeparator`, `StemListHeader`, `StemListPreset`, `StemListBleed`, `StemListBleedSide`, `StemListRowItem`, `StemListRowProps`;
 - the arrow: `stemArrow`, `stemArrowProps`, `arrowShape`, `STEM_ARROW_SHAPE`, `STEM_ARROW_PADDING`;
-- all 40 components: SPushView, SModal, SModalHeader, SModalFooter, SModalButton, SCloseButton, SOkButton, SBackButton, SConfirmModal, SAlertModal, SButton, SCopyButton, SBadge, SInput, STextarea, SSelect, SSelectMenu, SInputMenu, SInputTags, SDropdownMenu, SPopover, STooltip, SArrow, STabs, SCheckbox, SSwitch, SRadioGroup, SAlert, SLabel, SHint, SEmpty, SSpinner, SIcon, SColorPicker, SScrollArea, SScale, SSearchBar, SSearchChip, SSearchFilter, SSearchOrder;
+- all 44 components: SList, SListItem, SListRow, SBand, SPushView, SModal, SModalHeader, SModalFooter, SModalButton, SCloseButton, SOkButton, SBackButton, SConfirmModal, SAlertModal, SButton, SCopyButton, SBadge, SInput, STextarea, SSelect, SSelectMenu, SInputMenu, SInputTags, SDropdownMenu, SPopover, STooltip, SArrow, STabs, SCheckbox, SSwitch, SRadioGroup, SAlert, SLabel, SHint, SEmpty, SSpinner, SIcon, SColorPicker, SScrollArea, SScale, SSearchBar, SSearchChip, SSearchFilter, SSearchOrder;
 - `labelColors` and the types `LabelColor`, `LabelSize`, `HintColor`, `HintSize`, `SSearchFilterOption`, `SSearchFilterGroup`, `SearchTintColor`;
 - the composables: `useConfirmModal`, `useAlertModal`, `useStemScale` (with `STEM_SCALE`, `stemScaleKeys`), `useHoverPointer`, `usePhone`;
 - the icon loader: `STEM_ICON_LOADER`, type `StemIconLoader`.

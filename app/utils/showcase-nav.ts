@@ -57,6 +57,7 @@ export const showcaseNav: ShowcaseNavGroup[] = [
     label: 'Navigazione',
     items: [
       {label: 'Tabs', to: '/components/tabs'},
+      {label: 'List', to: '/components/list'},
     ],
   },
   {

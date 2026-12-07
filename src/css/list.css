@@ -1,0 +1,194 @@
+/*
+ * SList — rows on the Stem scale (src/theme/list.ts, SList, SListItem,
+ * SListRow, SBand).
+ *
+ *   --s-gutter            the page's side padding, which an app declares
+ *                         once: a band runs across it, and its rows keep to
+ *                         it. 0 by default: a band then stays in its box.
+ *   --s-list-px           a row's side padding: its scale's, or the gutter
+ *                         on a band
+ *   --s-line              a row's line height (the size's own icon)
+ *   --s-list-wash         the ground of a row under the pointer; with alpha,
+ *                         so it adds up over any ground (a band, a sidebar)
+ *   --s-list-wash-active  the open row's, one step stronger
+ *   --s-list-tint         a row set apart
+ *   --s-list-columns      the columns every item of the list shares
+ *   --s-list-measure      the widest a row's text runs (none by default):
+ *                         an app sets it where lines would grow too long
+ */
+:root {
+    --s-gutter: 0px;
+    --s-list-wash: color-mix(in oklch, var(--ui-text) 6%, transparent);
+    --s-list-wash-active: color-mix(in oklch, var(--ui-text) 11%, transparent);
+    --s-list-tint: color-mix(in oklch, var(--ui-info) 9%, transparent);
+}
+
+@layer components {
+    /* A band: edge to edge across the gutter, its content back on it. */
+    .s-band {
+        margin-inline: calc(var(--s-gutter) * -1);
+        padding-inline: var(--s-gutter);
+        border-block: 1px solid var(--ui-border);
+        background: color-mix(in oklch, var(--ui-bg-elevated) 60%, transparent);
+    }
+
+    /* The line height: the list's (--s-line-base, inline), which touch replaces below. */
+    .s-list,
+    .s-list-item {
+        --s-line: var(--s-line-base, var(--s-icon-size));
+    }
+
+    /* A one-line label never widens the flex or grid cell the list sits in. */
+    .s-list { min-width: 0; }
+
+    /* Touch: below lg the scale a list worked out for a finger (stemListTouchVars). */
+    @media (width < 64rem) {
+        .s-list-touch {
+            --s-text: var(--s-touch-text);
+            --s-icon-size: var(--s-touch-icon-size);
+            --s-px: var(--s-touch-px);
+            --s-py: var(--s-touch-py);
+            --s-gap: var(--s-touch-gap);
+            --s-line: var(--s-touch-line);
+        }
+    }
+
+    .s-list-item {
+        position: relative;
+        isolation: isolate;
+        --s-list-px: var(--s-px);
+    }
+    /* Across the gutter (`gutter`, and a band): edge to edge, the rows keeping to the page's gutter. */
+    .s-list-gutter { margin-inline: calc(var(--s-gutter) * -1); }
+    .s-list-gutter .s-list-item,
+    .s-list-gutter .s-list-header {
+        --s-list-px: max(var(--s-gutter), var(--s-px));
+    }
+    @media (width < 64rem) {
+        .s-list-gutter-touch { margin-inline: calc(var(--s-gutter) * -1); }
+        .s-list-gutter-touch .s-list-item,
+        .s-list-gutter-touch .s-list-header {
+            --s-list-px: max(var(--s-gutter), var(--s-px));
+        }
+    }
+    .s-list-band-items {
+        border-block: 1px solid var(--ui-border);
+        background: color-mix(in oklch, var(--ui-bg-elevated) 60%, transparent);
+    }
+
+    /* Bleed: pulled back by the rows' own padding. */
+    .s-list-bleed-x { margin-inline: calc(var(--s-px) * -1); }
+    .s-list-bleed-top { margin-top: calc(var(--s-py) * -1); }
+    .s-list-bleed-bottom { margin-bottom: calc(var(--s-py) * -1); }
+
+    /* A level in beside its parent: indented as under `#below`. */
+    .s-list-item[data-nested] { padding-inline-start: calc(var(--s-icon-size) + var(--s-gap)); }
+
+    /* Lines: on the list's own items only, so a row and what is under it read as one block. */
+    .s-list-sep-between > .s-list-item:not(:first-child, [data-nested])::after,
+    .s-list-sep-every > .s-list-item::after {
+        content: '';
+        position: absolute;
+        inset-inline: var(--s-list-px);
+        height: 1px;
+        background: var(--ui-border);
+        pointer-events: none;
+    }
+    .s-list-sep-between > .s-list-item:not(:first-child, [data-nested])::after { top: 0; }
+    .s-list-sep-every > .s-list-item::after { bottom: 0; }
+
+    /* The row: its padding, and a wash under it that never moves the layout. */
+    .s-list-box {
+        position: relative;
+        padding: var(--s-py) var(--s-list-px);
+    }
+    .s-list-box::before,
+    .s-list-item:has(> .s-list-below > .s-list-item)::before {
+        content: '';
+        position: absolute;
+        inset: 1px 0;
+        z-index: -1;
+        border-radius: var(--s-radius);
+        pointer-events: none;
+    }
+    @supports (corner-shape: squircle) {
+        .s-list-box::before,
+        .s-list-item:has(> .s-list-below > .s-list-item)::before {
+            border-radius: calc(var(--s-radius) * var(--s-squircle-radius));
+            corner-shape: superellipse(var(--s-squircle));
+        }
+    }
+    /* Edge to edge, a rounded wash would float inside the box. */
+    .s-list-gutter .s-list-box::before,
+    .s-list-gutter .s-list-item::before,
+    .s-list-square .s-list-box::before,
+    .s-list-square .s-list-item::before {
+        border-radius: 0;
+    }
+    @media (width < 64rem) {
+        .s-list-gutter-touch .s-list-box::before,
+        .s-list-gutter-touch .s-list-item::before {
+            border-radius: 0;
+        }
+    }
+    .s-list-box[data-tinted]::before { background: var(--s-list-tint); }
+    @media (hover: hover) {
+        .s-list-box[data-interactive]:hover::before { background: var(--s-list-wash); }
+        /* A row with rows under it: the whole block lit, the row under the pointer once more. */
+        .s-list-item:has(> .s-list-below > .s-list-item):hover::before { background: var(--s-list-wash); }
+    }
+    /* While a menu is open the pointer is on the menu: the row that opened it stays lit. */
+    .s-list-box[data-interactive]:has([aria-expanded="true"])::before { background: var(--s-list-wash); }
+    .s-list-box[data-active]::before { background: var(--s-list-wash-active); }
+    .s-list-box[data-disabled] { opacity: 0.5; }
+
+    /* The row's link or button covers the whole row; what must take its own clicks stands over it. */
+    .s-list-link { outline: none; text-align: start; cursor: pointer; }
+    .s-list-link::after {
+        content: '';
+        position: absolute;
+        inset: 1px 0;
+        border-radius: var(--s-radius);
+    }
+    .s-list-link:focus-visible::after {
+        outline: 2px solid var(--ui-primary);
+        outline-offset: -2px;
+    }
+    .s-list-over { position: relative; z-index: 1; }
+
+    /* Text: one line fades out at the right (a mask, so it needs no colour to match); more clamp. */
+    .s-list-lines-1 {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        mask-image: linear-gradient(to right, #000 calc(100% - 2em), transparent);
+    }
+    .s-list-lines-2,
+    .s-list-lines-3 {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+    .s-list-lines-2 { -webkit-line-clamp: 2; }
+    .s-list-lines-3 { -webkit-line-clamp: 3; }
+    .s-list-wrap { display: block; overflow-wrap: anywhere; }
+    .s-list-text { max-width: var(--s-list-measure, none); }
+
+    /* Leading and trailing on the first line: as tall as it in the layout, overhanging it evenly. */
+    .s-list-first-line {
+        display: flex;
+        align-items: center;
+        height: var(--s-line);
+    }
+
+    /* Actions on hover: in the meta's place, back for the keyboard and while a menu is open. */
+    .s-list-actions { display: inline-flex; align-items: center; gap: 2px; }
+    @media (hover: hover) and (pointer: fine) {
+        .s-list-box[data-actions="hover"] .s-list-actions:not(:has([data-pinned])) { display: none; }
+        /* A pinned action keeps the group on show: its neighbours leave on their own (over their own display utility). */
+        .s-list-box[data-actions="hover"]:not(:hover, :has(:focus-visible), :has([aria-expanded="true"])) .s-list-actions > :not([data-pinned]) { display: none !important; }
+        .s-list-box[data-actions="hover"]:is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) .s-list-actions { display: inline-flex; }
+        .s-list-box[data-actions="hover"][data-swap]:is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) .s-list-meta { display: none; }
+    }
+}

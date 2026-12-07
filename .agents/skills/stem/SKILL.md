@@ -83,6 +83,7 @@ When a Stem component exists for a given purpose, always prefer it over the raw 
 | custom spinner | `SSpinner`  | Follows the ambient icon size; `size` takes a scale token |
 | `UIcon` (for local SVGs) | `SIcon` | Inline SVG rendering with currentColor, loader provided by the consumer app |
 | custom search/filter UI | `SSearchBar` + `SSearchFilter` + `SSearchOrder` | Responsive search with collapsible filters; chips and menus on the scale |
+| a hand-written `<ul>` of rows, a settings section | `SList` + `SListRow` (or `SListItem`), `SBand` | Rows on the scale; the list decides scale, lines of text, when actions show, separators; presets (`nav`, `results`, `log`, `settings`, the app's own); header with count, collapsible; `#below` for nested rows or anything under a row |
 | empty state placeholder | `SEmpty` | Icon + label + action slot; text on the scale, glyph on its own scale |
 | `UColorPicker` (inline) | `SColorPicker` | Hex input + swatch + popover picker, on the scale |
 | `UScrollArea` | `SScrollArea` | Gradient fade overlays at scroll edges |
@@ -531,6 +532,43 @@ The empty-state glyph is an illustration, not an inline icon, so it keeps a scal
 | xl   | 32px      | 64px     |
 
 Vertical uses the light icon variant for visual weight. `iconSize` overrides either orientation. Text and icon use `text-(--ui-text-muted)` color. Gap is the scale's (`--s-gap`).
+
+### SList, SListRow, SListItem, SBand
+
+A list on the scale. The **list** decides what is uniform across its rows; a **row** carries only its content and state. Full reference: [references/components.md](references/components.md).
+
+```vue
+<!-- A preset names a combination; any prop on the list replaces its part -->
+<SList preset="nav" label="Oggi" header="rule">
+  <SListRow label="Clausola penale" icon="i-ph-chat-circle" meta="ieri" to="/chat/1" :menu="menu" active/>
+</SList>
+
+<!-- Rows as data -->
+<SList preset="results" :items="[{label: 'Art. 1384 c.c.', description: '…', to: '/a'}]"/>
+
+<!-- Under a row: more rows (a level in, no line between) or anything else -->
+<SListRow label="Cass. 9479/2023" to="/s/1">
+  <template #below>
+    <SListRow label="Massima 2" to="/s/1#m2"/>
+  </template>
+</SListRow>
+
+<!-- A row of its own kind, on shared columns, on a band -->
+<SList preset="settings" label="Persone" :count="3" columns="minmax(0,1fr) 10rem auto">
+  <template #header><span>Scadenza</span></template>
+  <SListItem v-for="p in people" :key="p.id">…three cells…</SListItem>
+</SList>
+```
+
+- **Scale**: `size` and the single axes, as on any control; a row's padding is its size's space. `touch`: below lg a size up, sized for a finger.
+- **Text**: `lines`, `description-lines` — `1` fades out at the right, `2`/`3` clamp, `all` wraps, `0` hides the description.
+- **Actions**: `actions="hover | always | none"` for the row's `menu` and `#actions`. On hover they take the meta's place; where there is no hover they always show. An action with `data-pinned` (a saved bookmark) stays visible. `#trailing` is always shown.
+- **State** (row): `active`, `loading`, `tinted`, `disabled`, `checked`.
+- **Container**: `separator` (`between`, `every`), `gap`, `band`, `gutter`, `square`, `bleed`, `columns`, `label` + `count` + `#header`, `header` (`eyebrow`, `rule`, `title`, `pill`), `collapsible` with `v-model:open`.
+- **Presets**: `nav`, `results`, `log`, `settings`; an app adds its own in `app.config.ts` under `stem.list.presets`.
+- A row with `to`/`href` is a link, with `@click` a button: the label covers the whole row, the actions over it stay their own buttons. Without either it only reads.
+- The list does not pass its scale to controls inside its rows: a button in a row keeps its own size.
+- `SBand`: the band alone (ground, lines above and below, edge to edge across `--s-gutter`) for what is not a list. Declare `--s-gutter` once, as the page's side padding.
 
 ### SColorPicker
 

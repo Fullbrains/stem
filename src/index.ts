@@ -18,6 +18,23 @@ export {
   type StemScaleProps,
 } from './theme/scale'
 
+// Lists: the presets of SList (an app adds its own under `stem.list.presets`
+// in app.config) and what a list hands its rows, for a row of its own kind.
+export {
+  stemListPresets,
+  stemListDefaults,
+  STEM_LIST,
+  type StemListOptions,
+  type StemListContext,
+  type StemListLines,
+  type StemListActions,
+  type StemListSeparator,
+  type StemListHeader,
+  type StemListPreset,
+  type StemListBleed,
+  type StemListBleedSide,
+} from './theme/list'
+
 // Alert classes — UAlert and UToast share them; a toast takes another
 // variant than its own through `ui: alertClasses(color, variant)`.
 export {
@@ -93,11 +110,16 @@ export { default as SCopyButton } from './components/SCopyButton.vue'
 export { default as SModalButton } from './components/SModalButton.vue'
 export { default as SScale } from './components/SScale.vue'
 export { default as STooltip } from './components/STooltip.vue'
+export { default as SList } from './components/SList.vue'
+export { default as SListItem } from './components/SListItem.vue'
+export { default as SListRow } from './components/SListRow.vue'
+export { default as SBand } from './components/SBand.vue'
 
 // Types
 export type { SSearchFilterOption, SSearchFilterGroup } from './components/SSearchFilter.vue'
 export type { SearchTintColor } from './theme/search-tint'
 export type { HintColor, HintSize } from './components/SHint.vue'
+export type { StemListRowItem, StemListRowProps } from './components/SListRow.vue'
 export { labelColors, type LabelColor, type LabelSize } from './components/SLabel.vue'
 
 // Composables
