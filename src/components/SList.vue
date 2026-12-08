@@ -174,6 +174,8 @@ const itemsClass = computed(() => [
 const itemsStyle = computed(() => props.gap != null ? {gap: `${stemSpacePx(props.gap)}px`} : undefined)
 
 const hasHeader = computed(() => !!(props.label || slots.label || slots.header))
+// A label with no box of its own: a pill and a title carry their own weight.
+const quietHeader = computed(() => props.header === 'eyebrow' || props.header === 'rule')
 
 const headerText: Record<StemListHeader, string> = {
   eyebrow: 'text-(--ui-text-muted)',
@@ -191,14 +193,21 @@ const pillClass = computed(() => [
 </script>
 
 <template>
-  <section class="s-list flex flex-col" :class="[rootClass, attrs.class]" :style="[rootStyle, attrs.style as StyleValue]">
-    <!-- The header: on the rows' own side padding, so its label starts where theirs do. -->
+  <section
+      class="s-list flex flex-col"
+      :class="[rootClass, attrs.class]"
+      :style="[rootStyle, attrs.style as StyleValue]"
+      :data-labelled="hasHeader && quietHeader ? '' : undefined"
+  >
+    <!-- The header: on the rows' own side padding, so its label starts where theirs do. A quiet label
+         (eyebrow, rule) on their vertical padding too: as tall as a row, what sits beside it centres on it. -->
     <component
         :is="collapsible ? 'button' : 'div'"
         v-if="hasHeader"
         :type="collapsible ? 'button' : undefined"
-        class="s-list-header group/header flex items-center gap-(--s-gap) px-[var(--s-list-px,var(--s-px))] pb-(--s-py) text-(length:--s-text) leading-(--s-line) text-start"
+        class="s-list-header group/header flex items-center gap-(--s-gap) px-[var(--s-list-px,var(--s-px))] text-(length:--s-text) leading-(--s-line) text-start"
         :class="[
+          quietHeader ? 'py-(--s-py)' : 'pb-(--s-py)',
           collapsible && 'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary) rounded-sm',
           columns && 'grid [grid-template-columns:var(--s-list-columns)] gap-x-(--s-gap)',
         ]"

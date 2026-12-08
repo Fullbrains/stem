@@ -630,7 +630,7 @@ A list on the scale: it decides what is uniform across its rows, the rows draw i
 | `meta-below` | `boolean` | — | Below sm a row's meta goes under its text |
 | `columns` | `string \| boolean` | — | A `grid-template-columns` every SListItem and the header share. Bare: the template is `--s-list-columns` set by class (responsive) |
 | `label`, `count` | `string`, `number` | — | The header: its name, how many (an SBadge) |
-| `header` | `'eyebrow' \| 'rule' \| 'title' \| 'pill'` | `'eyebrow'` | A quiet label; one with a line to the edge; a heading; a rounded button (`variant`: `soft` or `outline`) |
+| `header` | `'eyebrow' \| 'rule' \| 'title' \| 'pill'` | `'eyebrow'` | A quiet label; one with a line to the edge; a heading; a rounded button (`variant`: `soft` or `outline`). The quiet ones (`eyebrow`, `rule`) are as tall as a row, so a control beside the label centres on it, and a list labelled so that follows another list sets itself apart (twice as far from the rows above as from its own): stack such lists without a gap |
 | `collapsible` | `boolean` | — | The header is a button with a caret; `v-model:open` (open at first). The rows stay mounted |
 | `items` | `StemListRowItem[]` | — | Rows as data: SListRow's props, `key`, `children` |
 | `as` | `'ul' \| 'ol' \| 'div'` | `'ul'` | The element that holds the items; other attrs (a `role`, an `aria-label`) go to it, `class` and `style` to the list's box |
