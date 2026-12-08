@@ -127,6 +127,8 @@ const hasTrailing = computed(() => !!(props.meta || slots.trailing || props.chec
 // Below sm the meta goes under the text (the list's `meta-below`); alone at the right, its column goes with it.
 const metaBelow = computed(() => list.value.metaBelow && !!props.meta)
 const metaOnly = computed(() => !!props.meta && !slots.trailing && props.checked == null && !hasActions.value)
+// Nothing but actions at the end: hidden with them, the trailing leaves the whole width to the text.
+const actionsOnly = computed(() => hasActions.value && !props.meta && !slots.trailing && props.checked == null)
 
 const badge = computed(() => props.badge == null
   ? undefined
@@ -223,8 +225,9 @@ const linkAttrs = computed(() => isLink.value
 
     <span
         v-if="hasTrailing"
-        class="ms-auto shrink-0 gap-1"
+        class="s-list-trailing ms-auto shrink-0 gap-1"
         :class="[list.center ? 'flex items-center self-center' : 's-list-first-line', metaBelow && metaOnly && 'max-sm:hidden']"
+        :data-actions-only="actionsOnly ? '' : undefined"
     >
       <span v-if="meta" class="s-list-meta whitespace-nowrap text-[length:calc(var(--s-text)-2px)] text-(--ui-text-muted) tabular-nums" :class="metaBelow && 'max-sm:hidden'">{{ meta }}</span>
 

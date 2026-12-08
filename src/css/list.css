@@ -185,10 +185,22 @@
     /* Actions on hover: in the meta's place, back for the keyboard and while a menu is open. */
     .s-list-actions { display: inline-flex; align-items: center; gap: 2px; }
     @media (hover: hover) and (pointer: fine) {
-        .s-list-box[data-actions="hover"] .s-list-actions:not(:has([data-pinned])) { display: none; }
-        /* A pinned action keeps the group on show: its neighbours leave on their own (over their own display utility). */
-        .s-list-box[data-actions="hover"]:not(:hover, :has(:focus-visible), :has([aria-expanded="true"])) .s-list-actions > :not([data-pinned]) { display: none !important; }
-        .s-list-box[data-actions="hover"]:is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) .s-list-actions { display: inline-flex; }
+        /* Clipped, never `display: none`: the Tab that brings an action back has to be able to land on it.
+           Out of the flow, so what is hidden leaves no gap behind: neither an action beside a pinned one,
+           nor the group beside the meta, nor a trailing that holds nothing else beside the text.
+           `!important` over the display and size utilities an action carries. */
+        .s-list-box[data-actions="hover"]:not(:hover, :has(:focus-visible), :has([aria-expanded="true"])) :is(
+            .s-list-actions > :not([data-pinned]),
+            .s-list-actions:not(:has([data-pinned])),
+            .s-list-trailing[data-actions-only]:not(:has([data-pinned]))
+        ) {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            overflow: hidden !important;
+            clip-path: inset(50%);
+            pointer-events: none;
+        }
         .s-list-box[data-actions="hover"][data-swap]:is(:hover, :has(:focus-visible), :has([aria-expanded="true"])) .s-list-meta { display: none; }
     }
 }
