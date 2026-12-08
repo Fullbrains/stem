@@ -1,3 +1,12 @@
+/*
+ * The cascade layers in Tailwind's order, named before anything else. This
+ * sheet goes ahead of the app's CSS (the module unshifts it), so without it
+ * Stem's own `@layer components` would be the first layer the page meets,
+ * and lose to Tailwind's base: the preflight would reset the padding and the
+ * margins set there (a list row's, a band's).
+ */
+@layer theme, base, components, utilities;
+
 @import "./animations.css";
 @import "./colors.css";
 @import "./corner-shape.css";
