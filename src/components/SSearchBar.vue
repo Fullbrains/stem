@@ -2,7 +2,7 @@
 import {ref, computed, watch, nextTick, onMounted, onUnmounted, provide, useSlots, defineComponent} from 'vue'
 import {useAppConfig} from '#imports'
 import {SEARCH_BAR_COMPACT, SEARCH_BAR_PANEL} from '../composables/searchBarContext'
-import {stemScaleClasses, stemScaleStyle, type StemScaleProps, type StemSize, type StemSizeValue, stemScaleDefaults} from '../theme/scale'
+import {stemLabelShift, stemScaleClasses, stemScaleStyle, type StemScaleProps, type StemSize, type StemSizeValue, stemScaleDefaults} from '../theme/scale'
 import {STEM_SCALE, useStemScale} from '../composables/useStemScale'
 import {singleLineText} from '../theme/sizes'
 
@@ -203,7 +203,9 @@ function clear() {
       :class="[...scaleClasses, ...variantClasses]"
       :style="scaleStyle"
   >
-    <!-- Left padding lives on the input wrapper only (the row keeps just the
+    <!-- The text after the lens trimmed by the letter's air, as a button's label and an input's
+         text beside an icon: under a bar, a list's labels start where its text does.
+         Left padding lives on the input wrapper only (the row keeps just the
          right inset for chips and the funnel button), so the border→icon
          distance is a single readable value: the scale's padding-x. On the
          right the chips sit as far from the edge as from the top and bottom
@@ -225,7 +227,7 @@ function clear() {
             type="text"
             :placeholder="placeholder ?? 'Search...'"
             class="bg-transparent border-none outline-none placeholder:text-iron-500/80 flex-1 min-w-0 text-(length:--s-text) leading-(--s-icon-size) h-[calc(var(--s-icon-size)+2*var(--s-py))]"
-            :class="singleLineText"
+            :class="[singleLineText, stemLabelShift.iconStart]"
             @focus="inputFocus = true"
             @blur="inputFocus = false"
         >
