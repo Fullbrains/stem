@@ -3,7 +3,7 @@ import type {ShowcaseControl} from '~/utils/showcase-controls'
 
 const presets = [{label: 'nessuno', value: undefined}, 'nav', 'results', 'log', 'settings']
 const sizes = [{label: 'del preset', value: undefined}, 'xs', 'sm', 'md', 'lg', 'xl']
-const spaces = [{label: 'del preset', value: undefined}, '0', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '-1', '+1', '+2']
+const spaces = [{label: 'del preset', value: undefined}, '0', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '-1', '+1', '+2']
 const lineOptions = [{label: 'del preset', value: undefined}, '1', '2', '3', 'all']
 
 const controls: ShowcaseControl[] = [

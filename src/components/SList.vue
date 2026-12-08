@@ -8,7 +8,8 @@ import {
   type StemListHeaderValue, type StemListLines, type StemListOptions,
   type StemListPreset, type StemListSeparator,
 } from '../theme/list'
-import {stemScaleClasses, stemScaleDefaults, stemScaleStyle, stemSpacePx, type StemScaleProps, type StemSpace} from '../theme/scale'
+import {stemScale, stemScaleClasses, stemScaleDefaults, stemScaleStyle, stemSpacePx, type StemScaleProps, type StemSpace} from '../theme/scale'
+import {useStemIcon} from '../composables/useStemIcon'
 import {stemScaleKeys, useStemScale} from '../composables/useStemScale'
 import type {StemListRowItem} from './SListRow.vue'
 
@@ -199,6 +200,8 @@ const head = computed(() => stemListHeaderOptions(props.header, appConfig.stem?.
 const look = computed<StemListHeader>(() => head.value.look ?? 'eyebrow')
 const headVariant = computed(() => props.variant ?? head.value.variant ?? 'soft')
 const headStyle = computed(() => stemListHeaderVars(head.value, scale.value.size))
+// The caret: the app's own at the header's icon size (`stem.icons`), else `ui.icons`.
+const caretIcon = useStemIcon('chevronDown', () => stemScale[head.value.size ?? scale.value.size ?? 'md'].icon)
 // A label with no box of its own: a pill and a title carry their own weight.
 const quietHeader = computed(() => look.value === 'eyebrow' || look.value === 'rule')
 function toggle() {
@@ -265,7 +268,7 @@ const pillClass = computed(() => [
         <!-- From the caret to the label the header's gap, the space by default: a row's icon to its text. -->
         <UIcon
             v-if="collapsible"
-            name="i-ph-caret-down"
+            :name="caretIcon"
             class="me-[calc(var(--s-list-header-gap,var(--s-gap))-var(--s-gap)*0.75)] size-(--s-icon-size) shrink-0 text-(--ui-text-muted) transition-transform duration-200 motion-reduce:transition-none"
             :class="!open && '-rotate-90'"
         />

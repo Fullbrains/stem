@@ -2,6 +2,7 @@
 import {computed, useAttrs} from 'vue'
 import {stemScaleClasses, stemScaleStyle, type StemScaleProps, stemScaleDefaults, stemMenuClasses} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {stemIconPx, useStemIcon} from '../composables/useStemIcon'
 import {stemArrowProps} from '../arrow'
 import {useSelectSheet, call, selectSheetDefaults, selectSheetMenuDefaults, type SelectSheetProps, type SelectSheetMenuProps} from '../select-sheet'
 import SSelectSheet from './SSelectSheet.vue'
@@ -39,6 +40,8 @@ const attrs = useAttrs()
 const arrowed = computed(() => stemArrowProps(attrs.arrow === '' ? true : attrs.arrow, attrs.content))
 
 const scale = useStemScale(props)
+// The caret: the app's own at this icon size (`stem.icons`); a `trailing-icon` given wins.
+const caretIcon = useStemIcon('chevronDown', () => stemIconPx(scale.value))
 const scaleClasses = computed(() => stemScaleClasses(scale.value))
 const resolvedStyle = computed(() => stemScaleStyle(scale.value))
 
@@ -62,6 +65,7 @@ const fieldAttrs = computed(() => sheet.asSheet.value
 <template>
   <UInputMenu
       :size="scale.size"
+      :trailing-icon="caretIcon"
       v-bind="{...$attrs, ...fieldAttrs}"
       :arrow="arrowed.arrow as any"
       :content="arrowed.content as any"

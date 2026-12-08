@@ -32,7 +32,7 @@ const controls: ShowcaseControl[] = [
   {group: 'Forma', key: 'square', type: 'boolean'},
   // A badge is a pill by default, space-y a step below its size.
   ...scaleControls().map(c => c.key === 'rounded' ? {...c, default: true}
-    : c.key === 'spaceY' && c.type === 'select' ? {...c, options: [{label: '-1 (default)', value: undefined}, ...c.options.slice(1)]}
+    : c.key === 'spaceY' && c.type === 'select' ? {...c, options: [{label: '-2 (default)', value: undefined}, ...c.options.slice(1)]}
     : c),
 ]
 

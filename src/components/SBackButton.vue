@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import {computed} from 'vue'
-import {useAppConfig} from '#imports'
+import {computed, useAttrs} from 'vue'
+import {useStemScale} from '../composables/useStemScale'
+import {useStemIcon} from '../composables/useStemIcon'
+import {stemScale, type StemScaleProps} from '../theme/scale'
 
 /**
  * The "back" button of Stem's surfaces: SCloseButton's twin, an
@@ -19,8 +21,10 @@ const props = withDefaults(defineProps<{
   icon?: string
 }>(), {label: 'Back', icon: undefined})
 
-const appConfig = useAppConfig()
-const icon = computed(() => props.icon ?? appConfig.ui?.icons?.chevronLeft ?? 'i-ph-caret-left')
+// The caret at the size it inherits (SModalButton's sm by default), as SModalButton draws it.
+const scale = useStemScale(useAttrs() as StemScaleProps, {size: 'sm'}, {provide: false})
+const caret = useStemIcon('chevronLeft', () => stemScale[scale.value.size ?? 'sm'].icon)
+const icon = computed(() => props.icon ?? caret.value)
 </script>
 
 <template>

@@ -3,6 +3,7 @@ import {computed, useSlots} from 'vue'
 import {stemLabelShift, stemScaleClasses, stemScaleStyle, type StemScaleProps, stemScaleDefaults} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
 import {useConfirmModal} from '../composables/useConfirmModal'
+import {stemIconPx, useStemIcon} from '../composables/useStemIcon'
 
 /**
  * UButton on the Stem scale. `size` sets text, icon, padding, gap and radius
@@ -48,6 +49,8 @@ const {confirm} = useConfirmModal()
 const resolvedColor = computed(() => props.destructive ? 'error' : undefined)
 
 const scale = useStemScale(props, {spaceY: '-1'})
+// The caret: the app's own at this icon size (`stem.icons`), else `ui.icons`.
+const caretIcon = useStemIcon('chevronDown', () => stemIconPx(scale.value))
 const scaleClasses = computed(() => stemScaleClasses(scale.value))
 const resolvedStyle = computed(() => stemScaleStyle(scale.value))
 
@@ -82,7 +85,7 @@ const resolvedUi = computed(() => {
 
 const resolvedTrailingIcon = computed(() => {
   if (props.square) return undefined
-  if (props.caret) return 'i-ph-caret-down'
+  if (props.caret) return caretIcon.value
   return props.trailingIcon
 })
 

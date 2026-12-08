@@ -10,7 +10,11 @@ export default {
     // It truncates along the line only, as a button's label: its line is as
     // tall as the icon, at xs as the text itself, and clipped on both axes
     // the descenders (g, y) lost their bottoms.
-    label: 'min-w-0 [overflow-x:clip]! [overflow-y:visible]! ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=leadingIcon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=leadingAvatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [&:has(+[data-slot=trailingIcon])]:me-[calc(var(--s-label-icon-end,0em)*-1)]',
+    // Trimmed to the cap height (text-box), so the capitals sit in the
+    // optical middle; the line keeps the icon's height, the text centred in
+    // it, so a badge with or without an icon stays as tall. Where text-box
+    // is not supported (Firefox) it is the plain line.
+    label: 'min-w-0 [text-box:trim-both_cap_alphabetic] min-h-(--s-icon-size) content-center [overflow-x:clip]! [overflow-y:visible]! ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=leadingIcon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=leadingAvatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [&:has(+[data-slot=trailingIcon])]:me-[calc(var(--s-label-icon-end,0em)*-1)]',
   },
   variants: {
     size: sizes,

@@ -130,6 +130,7 @@ export { labelColors, type LabelColor, type LabelSize } from './components/SLabe
 export { useConfirmModal } from './composables/useConfirmModal'
 export { useAlertModal } from './composables/useAlertModal'
 export { useStemScale, STEM_SCALE, stemScaleKeys } from './composables/useStemScale'
+export { useStemIcon, stemIconPx, type StemIconName, type StemSizedIcons } from './composables/useStemIcon'
 export { useHoverPointer } from './composables/useHoverPointer'
 export { usePhone } from './composables/usePhone'
 

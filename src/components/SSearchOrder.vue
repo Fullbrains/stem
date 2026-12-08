@@ -3,6 +3,7 @@ import {computed, inject} from 'vue'
 import {SEARCH_BAR_PANEL} from '../composables/searchBarContext'
 import {stemScaleClasses, type StemScaleProps, type StemSize, type StemSizeValue, stemScaleDefaults} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {stemIconPx, useStemIcon} from '../composables/useStemIcon'
 
 const model = defineModel<string>({required: true})
 const open = defineModel<boolean>('open', {default: false})
@@ -24,6 +25,7 @@ const props = withDefaults(defineProps<StemScaleProps & {
 // The scale props, inherited from a parent when not given (sm and a pill
 // by default), forwarded to the chip and the menu.
 const scale = useStemScale(props, {size: 'sm', rounded: true})
+const caretIcon = useStemIcon('chevronDown', () => stemIconPx(scale.value, 'sm'))
 const rootScale = computed(() => [`s-size-${scale.value.size}`, ...stemScaleClasses(scale.value)])
 // The menu is a plain Stem menu: the chip's scale, not its pill.
 const menuScale = computed(() => ({...scale.value, rounded: false}))
@@ -61,7 +63,7 @@ const items = computed(() => [
     >
       <SSearchChip
         v-bind="scale"
-        trailing-icon="i-ph-caret-down"
+        :trailing-icon="caretIcon"
         :active="open"
         :label="label"
         :selected-values="[sortLabel]"

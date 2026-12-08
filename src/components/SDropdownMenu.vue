@@ -5,6 +5,7 @@ import {type StemScaleProps, stemScaleDefaults, stemMenuClasses} from '../theme/
 import {stemArrowProps} from '../arrow'
 import {modalButtonGap} from '../theme/modal-button'
 import {useStemScale} from '../composables/useStemScale'
+import {useStemIcon} from '../composables/useStemIcon'
 import {usePhone} from '../composables/usePhone'
 import {useAppConfig} from '#imports'
 import {sheetHandover} from '../select-sheet'
@@ -359,7 +360,8 @@ const floatingGap = modalButtonGap('md')
 
 const appConfig = useAppConfig()
 const loadingIcon = computed(() => appConfig.ui?.icons?.loading ?? 'i-ph-circle-notch')
-const forthIcon = computed(() => appConfig.ui?.icons?.chevronRight ?? 'i-ph-caret-right')
+// A submenu's caret, drawn at 20px as the rows' icons.
+const forthIcon = useStemIcon('chevronRight', 20)
 
 /** The rows' scale, for what a slot draws on its variables: 16px text, 20px
  icons, 12px between them, 16px at the sides. */

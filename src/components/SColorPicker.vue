@@ -4,6 +4,7 @@ import {inputContainerClasses, inputIconColors} from '../theme/input-container'
 import type {InputColor, InputVariant} from '../theme/input-container'
 import {stemScaleClasses, stemScaleIcon, stemScaleStyle, type StemScaleProps, stemScaleDefaults} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {stemIconPx, useStemIcon} from '../composables/useStemIcon'
 import {singleLineText} from '../theme/sizes'
 
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
@@ -96,6 +97,7 @@ function resetToDefault() {
 
 // Scale props inherited from a parent when not given; sm by default.
 const scale = useStemScale(props, {size: 'sm'})
+const caretIcon = useStemIcon('chevronDown', () => stemIconPx(scale.value, 'sm'))
 const scaleClasses = computed(() => [`s-size-${scale.value.size}`, ...stemScaleClasses(scale.value)])
 const resolvedIconStyle = computed(() => stemScaleStyle(props))
 const iconSizeClass = stemScaleIcon
@@ -190,7 +192,7 @@ const popoverContentStyle = computed(() => {
             @mousedown.prevent
             @click.stop="!disabled && (open = !open)"
         >
-          <UIcon name="i-ph-caret-down" :class="iconSizeClass"/>
+          <UIcon :name="caretIcon" :class="iconSizeClass"/>
         </button>
       </div>
     </div>

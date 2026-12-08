@@ -14,8 +14,9 @@
  *                  control (a step below) is twice its text tall
  *   --s-gap        gap between icon and label: the same step, follows space-x
  *
- * The space scale has two steps below xs: 2xs (4px), for tighter controls
- * (size="xs" space="2xs" is 20px tall), and 0, no padding and no gap; and
+ * The space scale has three steps below xs, 2px apart as the rest: 2xs
+ * (4px), for tighter controls (size="xs" space="2xs" is 20px tall), 3xs
+ * (2px), and 0, no padding and no gap; and
  * four above xl, 2xl to 5xl (16–22px, 2px apart), for containers (an
  * alert's padding) that a shift takes past the sizes.
  *   --s-radius     squircle radius (s-corner)
@@ -34,6 +35,7 @@
     .s-size-xl { --s-text: 20px; --s-icon-size: 24px; --s-px: 10px; --s-py: 10px; --s-gap: 10px; --s-radius: 9px; }
 
     .s-space-0 { --s-px: 0px; --s-py: 0px; --s-gap: 0px; }
+    .s-space-3xs { --s-px: 2px; --s-py: 2px; --s-gap: 2px; }
     .s-space-2xs { --s-px: 4px; --s-py: 4px; --s-gap: 4px; }
     .s-space-xs { --s-px: 6px; --s-py: 6px; --s-gap: 6px; }
     .s-space-sm { --s-px: 8px; --s-py: 8px; --s-gap: 8px; }
@@ -46,6 +48,7 @@
     .s-space-5xl { --s-px: 22px; --s-py: 22px; --s-gap: 22px; }
 
     .s-space-x-0 { --s-px: 0px; --s-gap: 0px; }
+    .s-space-x-3xs { --s-px: 2px; --s-gap: 2px; }
     .s-space-x-2xs { --s-px: 4px; --s-gap: 4px; }
     .s-space-x-xs { --s-px: 6px; --s-gap: 6px; }
     .s-space-x-sm { --s-px: 8px; --s-gap: 8px; }
@@ -57,6 +60,7 @@
     .s-space-x-4xl { --s-px: 20px; --s-gap: 20px; }
     .s-space-x-5xl { --s-px: 22px; --s-gap: 22px; }
     .s-space-y-0 { --s-py: 0px; }
+    .s-space-y-3xs { --s-py: 2px; }
     .s-space-y-2xs { --s-py: 4px; }
     .s-space-y-xs { --s-py: 6px; }
     .s-space-y-sm { --s-py: 8px; }
