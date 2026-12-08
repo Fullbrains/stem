@@ -98,6 +98,8 @@
         background: var(--ui-border);
         pointer-events: none;
     }
+    /* `separator-inset` false: edge to edge. */
+    .s-list-sep-full.s-list-items > .s-list-item.s-list-item::after { inset-inline: 0; }
     .s-list-sep-between > .s-list-item:not(:first-child, [data-nested])::after { top: 0; }
     .s-list-sep-every > .s-list-item::after { bottom: 0; }
 
@@ -107,21 +109,39 @@
         padding: var(--s-py) var(--s-list-px);
     }
     .s-list-box::before,
-    .s-list-item:has(> .s-list-below > .s-list-item)::before {
+    .s-list-item:has(> .s-list-below .s-list-item)::before {
         content: '';
         position: absolute;
-        inset: 1px 0;
+        inset: 0;
         z-index: -1;
         border-radius: var(--s-radius);
         pointer-events: none;
     }
     @supports (corner-shape: squircle) {
         .s-list-box::before,
-        .s-list-item:has(> .s-list-below > .s-list-item)::before {
+        .s-list-item:has(> .s-list-below .s-list-item)::before {
             border-radius: calc(var(--s-radius) * var(--s-squircle-radius));
             corner-shape: superellipse(var(--s-squircle));
         }
     }
+    /* The wash stands 1px off a line, and only off a line: rows with none between them (a level in, a list
+       without separator) wash flush. A line takes the first pixel of the item under it (`between`) or the last
+       of its own (`every`). */
+    .s-list-sep-between > .s-list-item:not(:first-child, [data-nested]) > .s-list-box::before,
+    .s-list-sep-between > .s-list-item:not(:first-child, [data-nested]):has(> .s-list-below .s-list-item)::before { top: 2px; }
+    .s-list-sep-between > .s-list-item:has(+ .s-list-item:not([data-nested])) > .s-list-box:last-child::before,
+    .s-list-sep-between > .s-list-item:has(+ .s-list-item:not([data-nested])):has(> .s-list-below .s-list-item)::before { bottom: 1px; }
+    .s-list-sep-every > .s-list-item:not(:first-child) > .s-list-box::before,
+    .s-list-sep-every > .s-list-item:not(:first-child):has(> .s-list-below .s-list-item)::before { top: 1px; }
+    .s-list-sep-every > .s-list-item > .s-list-box:last-child::before,
+    .s-list-sep-every > .s-list-item:has(> .s-list-below .s-list-item)::before { bottom: 2px; }
+    /* Lines in a gap (`gap` with `separator`): the line out of the rows, in the middle of the gap, and the wash
+       the whole row. */
+    .s-list-gapped.s-list-sep-between > .s-list-item:not(:first-child, [data-nested])::after { top: calc(var(--s-list-gap) / -2 - 1px); }
+    .s-list-gapped.s-list-sep-every > .s-list-item::after { bottom: calc(var(--s-list-gap) / -2 - 1px); }
+    .s-list-gapped.s-list-sep-every { padding-block-end: calc(var(--s-list-gap) / 2 + 1px); }
+    .s-list-gapped.s-list-items.s-list-items > .s-list-item.s-list-item > .s-list-box.s-list-box::before,
+    .s-list-gapped.s-list-items.s-list-items > .s-list-item.s-list-item:has(> .s-list-below .s-list-item)::before { inset: 0; }
     /* Edge to edge, a rounded wash would float inside the box. */
     .s-list-gutter .s-list-box::before,
     .s-list-gutter .s-list-item::before,
@@ -138,8 +158,8 @@
     .s-list-box[data-tinted]::before { background: var(--s-list-tint); }
     @media (hover: hover) {
         .s-list-box[data-interactive]:hover::before { background: var(--s-list-wash); }
-        /* A row with rows under it: the whole block lit, the row under the pointer once more. */
-        .s-list-item:has(> .s-list-below > .s-list-item):hover::before { background: var(--s-list-wash); }
+        /* A row with rows under it — straight in its `#below` or in a list there: the whole block lit, the row under the pointer once more. */
+        .s-list-item:has(> .s-list-below .s-list-item):hover::before { background: var(--s-list-wash); }
     }
     /* While a menu is open the pointer is on the menu: the row that opened it stays lit. */
     .s-list-box[data-interactive]:has([aria-expanded="true"])::before { background: var(--s-list-wash); }

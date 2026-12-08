@@ -11,6 +11,8 @@ import {stemScaleClasses, stemScaleStyle} from '../theme/scale'
  *
  * - default slot: the content, in the row's padding. In a list with
  *   `columns` each child is a cell.
+ * - `#under`: the row's own, under its line from where its text starts: in
+ *   the row's box, lit with it, over its link (a note on it).
  * - `#below`: under the row, from where its text starts, out of the row's
  *   own link: notes, answers, a form — or more rows, which know they are a
  *   level in and are never parted from this one by a line.
@@ -69,6 +71,7 @@ const belowStyle = computed(() => ({
         class="s-list-box"
         :class="[
           bare && 'p-0!',
+          slots.under && 'flex-wrap',
           '[.s-list-columns_&]:grid [.s-list-columns_&]:items-center [.s-list-columns_&]:gap-x-(--s-gap) [.s-list-columns_&]:[grid-template-columns:var(--s-list-columns)]',
         ]"
         :data-interactive="interactive || undefined"
@@ -78,6 +81,9 @@ const belowStyle = computed(() => ({
         v-bind="$attrs"
     >
       <slot/>
+      <div v-if="slots.under" class="s-list-under s-list-over basis-full [.s-list-columns_&]:col-span-full" :style="belowStyle">
+        <slot name="under"/>
+      </div>
     </div>
     <div v-if="slots.below" class="s-list-below flex flex-col" :style="belowStyle">
       <slot name="below"/>

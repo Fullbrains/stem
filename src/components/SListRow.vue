@@ -61,7 +61,7 @@ import {stemLabelShift, stemScale, type StemSize} from '../theme/scale'
  * Slots: `#leading` (in the icon's place), `#eyebrow` (a line over the
  * label: badges, a source), `#badge`, `#label`, `#aside`, `#description`,
  * `#trailing` (a fact about the row, always shown; takes its own clicks),
- * `#actions`, `#below` (under the row, see SListItem; `children` puts rows
+ * `#actions`, `#under` (the row's own, under its line from where the label starts: lit with it, over its link), `#below` (under the row, see SListItem; `children` puts rows
  * there).
  *
  * The icon stands on the label's first line; an avatar, or a `#leading`
@@ -169,7 +169,7 @@ const linkAttrs = computed(() => isLink.value
         v-if="hasLeading"
         class="shrink-0"
         :class="[
-          leadingBlock ? 'flex self-center' : 's-list-first-line',
+          leadingBlock && !slots.under ? 'flex self-center' : 's-list-first-line',
           list.dimmed && !leadingBlock && 'text-(--ui-text-dimmed)',
         ]"
     >
@@ -189,7 +189,14 @@ const linkAttrs = computed(() => isLink.value
         <slot name="eyebrow"/>
       </span>
 
-      <span class="flex min-w-0 items-start gap-[calc(var(--s-gap)*0.75)]">
+      <!-- With `#under` the row is more than its line: what stands beside the text keeps to the first line.
+           And a grid: what is under the line starts where the label does, past the badge. -->
+      <span
+          class="min-w-0 items-start gap-x-[calc(var(--s-gap)*0.75)]"
+          :class="slots.under
+            ? ['grid gap-y-(--s-gap)', slots.badge || badge ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]']
+            : 'flex'"
+      >
         <span v-if="slots.badge || badge" class="s-list-first-line shrink-0 gap-1">
           <slot name="badge">
             <SBadge size="xs" space-y="2xs" color="neutral" variant="subtle" v-bind="badge"/>
@@ -210,6 +217,9 @@ const linkAttrs = computed(() => isLink.value
             <span v-if="slots.aside || aside" class="ms-[0.4em] text-(--ui-text-muted)"><slot name="aside">{{ aside }}</slot></span>
           </span>
         </component>
+        <div v-if="slots.under" class="s-list-under s-list-over col-start-[-2]">
+          <slot name="under"/>
+        </div>
       </span>
 
       <span
@@ -226,7 +236,7 @@ const linkAttrs = computed(() => isLink.value
     <span
         v-if="hasTrailing"
         class="s-list-trailing ms-auto shrink-0 gap-1"
-        :class="[list.center ? 'flex items-center self-center' : 's-list-first-line', metaBelow && metaOnly && 'max-sm:hidden']"
+        :class="[list.center && !slots.under ? 'flex items-center self-center' : 's-list-first-line', metaBelow && metaOnly && 'max-sm:hidden']"
         :data-actions-only="actionsOnly ? '' : undefined"
     >
       <span v-if="meta" class="s-list-meta whitespace-nowrap text-[length:calc(var(--s-text)-2px)] text-(--ui-text-muted) tabular-nums" :class="metaBelow && 'max-sm:hidden'">{{ meta }}</span>

@@ -1,5 +1,5 @@
 import type {InjectionKey, ComputedRef} from 'vue'
-import {stemScale, stemScaleVars, stemSizeStep, stemSpaceStep, type StemScaleProps, type StemScaleResolved, type StemSize, type StemSpace} from './scale'
+import {stemScale, stemScaleVars, stemSizeSpace, stemSizeStep, stemSpacePx, stemSpaceShift, stemSpaceStep, type StemScaleProps, type StemScaleResolved, type StemSize, type StemSpace, type StemSpaceValue} from './scale'
 
 /**
  * SList: what a list decides for its rows, so they stay uniform by
@@ -24,6 +24,69 @@ export type StemListSeparator = 'between' | 'every'
 
 /** The list's header: `eyebrow` a quiet label, `rule` one with a line to the edge, `title` a heading, `pill` a rounded button. */
 export type StemListHeader = 'eyebrow' | 'rule' | 'title' | 'pill'
+
+/**
+ * A header as a whole, in one object — what an app names once in app.config
+ * (`stem.list.headers`) and a list takes by name (`header="group"`), or
+ * inline (`:header="{preset: 'group', spaceY: 'xl'}"`).
+ * - `look`: its shape (StemListHeader).
+ * - `size`: its text, icon and line, a size of its own over the list's.
+ * - `spaceX`, `spaceY`: a pill's padding (a step, or a shift from the
+ *   size's own space); `spaceX` is also the gap of what it holds.
+ * - `gap`: from the caret to the label (the space by default).
+ * - `weight`: the label's, `semibold` or `normal` (the look's by default).
+ * - `variant`: a pill's ground, `soft` tinted or `outline` the page's own.
+ */
+export interface StemListHeaderOptions {
+  preset?: string
+  look?: StemListHeader
+  size?: StemSize
+  spaceX?: StemSpaceValue
+  spaceY?: StemSpaceValue
+  gap?: StemSpaceValue
+  weight?: 'normal' | 'semibold'
+  variant?: 'soft' | 'outline'
+}
+
+/** A header's value on SList: a look, a preset's name, or the options themselves. */
+export type StemListHeaderValue = StemListHeader | (string & {}) | StemListHeaderOptions
+
+const stemListLooks: readonly StemListHeader[] = ['eyebrow', 'rule', 'title', 'pill']
+
+/**
+ * The options a header value comes to: a preset (the app's, else a look of
+ * that name) under what is set inline. Presets may name a preset of their own.
+ */
+export function stemListHeaderOptions(
+  value: StemListHeaderValue | undefined,
+  presets: Record<string, StemListHeaderOptions> = {},
+  depth = 0,
+): StemListHeaderOptions {
+  if (value == null) return {look: 'eyebrow'}
+  if (typeof value === 'string') {
+    const own = presets[value]
+    if (own && depth < 4) return {...stemListHeaderOptions(own.preset ?? own.look ?? 'eyebrow', presets, depth + 1), ...own}
+    return {look: stemListLooks.includes(value as StemListHeader) ? value as StemListHeader : 'eyebrow'}
+  }
+  const base = value.preset ? stemListHeaderOptions(value.preset, presets, depth + 1) : {look: 'eyebrow' as const}
+  return {...base, ...Object.fromEntries(Object.entries(value).filter(([, v]) => v != null))}
+}
+
+/** A header's own scale as inline variables, over the list's: only what its options set. */
+export function stemListHeaderVars(o: StemListHeaderOptions, listSize: StemSize | undefined): Record<string, string> {
+  const size = o.size ?? listSize ?? 'md'
+  const base = stemSizeSpace(size)
+  const px = (v: StemSpaceValue) => {
+    const by = stemSpaceShift(v)
+    return `${stemSpacePx(by == null ? v as StemSpace : stemSpaceStep(base, by))}px`
+  }
+  return {
+    ...(o.size ? {'--s-text': `${stemScale[o.size].text}px`, '--s-icon-size': `${stemScale[o.size].icon}px`, '--s-line': `${stemScale[o.size].icon}px`} : {}),
+    ...(o.spaceX != null ? {'--s-px': px(o.spaceX), '--s-gap': px(o.spaceX)} : {}),
+    ...(o.spaceY != null ? {'--s-py': px(o.spaceY)} : {}),
+    ...(o.gap != null ? {'--s-list-header-gap': px(o.gap)} : {}),
+  }
+}
 
 /**
  * Optical compensation: a list set in running text pulled back by its
