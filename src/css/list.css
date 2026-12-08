@@ -41,7 +41,7 @@
     /* A one-line label never widens the flex or grid cell the list sits in. */
     .s-list { min-width: 0; }
 
-    /* A labelled list after another: set apart, so the label reads as the head of the rows under it —
+    /* A labelled list after another (any header look): set apart, so the label reads as the head of the rows under it —
        twice as far from the rows above as from its own. Over a gap of the stack's, which adds to it. */
     .s-list + .s-list[data-labelled] { margin-top: calc(var(--s-py) * 2); }
 

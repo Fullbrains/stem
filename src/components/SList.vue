@@ -219,6 +219,10 @@ const headWeight = computed(() => head.value.weight ?? (quietHeader.value ? 'nor
 
 const weightClass = {normal: '', semibold: 'font-semibold'} as const
 
+// A pill ending in its count: the count concentric with the pill's round
+// end, as far from the right edge as from the top and bottom. The count (xs,
+// 20px, `--s-list-count-h`) is the line's height or more.
+const pillCountClass = 'pe-[calc(var(--s-py)/2+max(0px,(var(--s-line)-var(--s-list-count-h,20px))/2))]'
 const pillClass = computed(() => [
   's-pill s-corner ring ring-inset ring-(--ui-border) px-(--s-px) py-[calc(var(--s-py)/2)] transition-colors',
   headVariant.value === 'soft'
@@ -232,7 +236,7 @@ const pillClass = computed(() => [
       class="s-list flex flex-col"
       :class="[rootClass, attrs.class]"
       :style="[rootStyle, attrs.style as StyleValue]"
-      :data-labelled="hasHeader && quietHeader ? '' : undefined"
+      :data-labelled="hasHeader ? '' : undefined"
   >
     <!-- The header: on the rows' own side padding, so its label starts where theirs do. A quiet label
          (eyebrow, rule) on their vertical padding too: as tall as a row, what sits beside it centres on it. -->
@@ -263,7 +267,7 @@ const pillClass = computed(() => [
     >
       <span
           class="flex min-w-0 items-center gap-[calc(var(--s-gap)*0.75)]"
-          :class="[headerText[look], weightClass[headWeight], look === 'pill' && pillClass, look === 'rule' && !columns && 'flex-1']"
+          :class="[headerText[look], weightClass[headWeight], look === 'pill' && pillClass, look === 'pill' && count != null && pillCountClass, look === 'rule' && !columns && 'flex-1']"
       >
         <!-- From the caret to the label the header's gap, the space by default: a row's icon to its text. -->
         <UIcon
@@ -273,14 +277,17 @@ const pillClass = computed(() => [
             :class="!open && '-rotate-90'"
         />
         <span class="min-w-0 truncate"><slot name="label">{{ label }}</slot></span>
-        <SBadge
-            v-if="count != null"
-            size="xs"
-            space-y="2xs"
-            color="neutral"
-            variant="subtle"
-            :label="String(count)"
-        />
+        <!-- From the label to the count the same gap as from the caret to the label; 1px more at the end: optical. -->
+        <span v-if="count != null" class="flex shrink-0 ms-[calc(var(--s-list-header-gap,var(--s-gap))-var(--s-gap)*0.75)] me-px">
+            <SBadge
+                size="xs"
+                space-y="2xs"
+                color="neutral"
+                variant="subtle"
+                v-bind="head.count"
+                :label="String(count)"
+            />
+        </span>
         <span v-if="look === 'rule'" class="ms-1 h-px min-w-4 flex-1 bg-(--ui-border)"/>
       </span>
       <!-- At the right; in a list with columns each child takes a column after the label's. -->

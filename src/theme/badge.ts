@@ -4,7 +4,9 @@ export default {
   // Same scale as a button: at a given size a badge is as tall as a button,
   // with the same text, icon, padding and radius. Squircle; pill via `rounded`.
   slots: {
-    base: 's-corner font-normal',
+    // Its own weight, whatever the text it sits in: a variable font's axis
+    // (font-variation-settings) inherits, and a bold row would thicken it.
+    base: 's-corner font-normal [font-variation-settings:normal]',
     // The optical label trim on the side of an icon or avatar; `alone`
     // without icons. The siblings decide; the more specific selectors win.
     // It truncates along the line only, as a button's label: its line is as

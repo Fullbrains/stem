@@ -36,6 +36,8 @@ export type StemListHeader = 'eyebrow' | 'rule' | 'title' | 'pill'
  * - `gap`: from the caret to the label (the space by default).
  * - `weight`: the label's, `semibold` or `normal` (the look's by default).
  * - `variant`: a pill's ground, `soft` tinted or `outline` the page's own.
+ * - `count`: the count's SBadge props (`color`, `variant`…) over its own
+ *   (xs, neutral, subtle).
  */
 export interface StemListHeaderOptions {
   preset?: string
@@ -46,6 +48,7 @@ export interface StemListHeaderOptions {
   gap?: StemSpaceValue
   weight?: 'normal' | 'semibold'
   variant?: 'soft' | 'outline'
+  count?: Record<string, unknown>
 }
 
 /** A header's value on SList: a look, a preset's name, or the options themselves. */
