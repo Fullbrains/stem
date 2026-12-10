@@ -177,7 +177,7 @@ watch(measure, () => nextTick(read))
     </template>
     <div
         v-if="showLabels && m"
-        class="font-mono text-[10px] leading-tight whitespace-nowrap text-(--ui-text-dimmed) text-center tabular-nums"
+        class="font-mono text-[10px] leading-tight whitespace-nowrap text-(--ui-text-dimmed) text-center"
     >
       <div><span class="text-(--ui-text-muted)">{{ r1(m.h) }}</span> × {{ r1(m.w) }}</div>
       <div>p {{ r1(m.pt) }}/{{ r1(m.pl) }} · t {{ r1(m.fs) }}<template v-if="m.icon"> · i {{ r1(m.icon) }}</template></div>

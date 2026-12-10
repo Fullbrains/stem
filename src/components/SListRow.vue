@@ -230,7 +230,7 @@ const linkAttrs = computed(() => isLink.value
         <slot name="description">{{ description }}</slot>
       </span>
 
-      <span v-if="metaBelow" class="s-list-lines-1 text-[length:calc(var(--s-text)-2px)] text-(--ui-text-muted) tabular-nums sm:hidden">{{ meta }}</span>
+      <span v-if="metaBelow" class="s-list-lines-1 text-[length:calc(var(--s-text)-2px)] text-(--ui-text-muted) sm:hidden">{{ meta }}</span>
     </span>
 
     <span
@@ -239,7 +239,7 @@ const linkAttrs = computed(() => isLink.value
         :class="[list.center && !slots.under ? 'flex items-center self-center' : 's-list-first-line', metaBelow && metaOnly && 'max-sm:hidden']"
         :data-actions-only="actionsOnly ? '' : undefined"
     >
-      <span v-if="meta" class="s-list-meta whitespace-nowrap text-[length:calc(var(--s-text)-2px)] text-(--ui-text-muted) tabular-nums" :class="metaBelow && 'max-sm:hidden'">{{ meta }}</span>
+      <span v-if="meta" class="s-list-meta whitespace-nowrap text-[length:calc(var(--s-text)-2px)] text-(--ui-text-muted)" :class="metaBelow && 'max-sm:hidden'">{{ meta }}</span>
 
       <span v-if="hasActions" class="s-list-actions s-list-over">
         <slot name="actions"/>

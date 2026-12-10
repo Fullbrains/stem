@@ -139,7 +139,7 @@ const people = [
         </SBadge>
         <SBadge v-bind="without(current, 'label', 'trailingIcon')">
           Commenti
-          <template #trailing><span class="font-medium tabular-nums">12</span></template>
+          <template #trailing><span class="font-medium">12</span></template>
         </SBadge>
         <SBadge v-bind="without(current, 'label', 'trailingIcon')">
           Filtro attivo

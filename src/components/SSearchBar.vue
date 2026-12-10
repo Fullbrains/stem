@@ -271,7 +271,7 @@ function clear() {
           :text="activeFilterCount"
           :show="activeFilterCount > 0"
           size="3xl"
-          :ui="{base: 'px-1 tabular-nums ring-0'}"
+          :ui="{base: 'px-1 ring-0'}"
       >
         <SButton
             icon="i-ph-funnel-simple"

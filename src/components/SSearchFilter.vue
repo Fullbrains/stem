@@ -378,7 +378,7 @@ const items = computed(() => {
             <span class="truncate mr-auto">{{ (_item as any).label }}</span>
             <span
                 v-if="(_item as any).count != null"
-                class="text-(--ui-text-muted) tabular-nums ms-(--s-px)"
+                class="text-(--ui-text-muted) ms-(--s-px)"
             >{{ (_item as any).count }}</span>
             <UIcon
                 v-if="(_item as any).checked"
@@ -418,7 +418,7 @@ const items = computed(() => {
               <span class="truncate mr-auto">{{ (_item as any).label }}</span>
               <span
                   v-if="(_item as any).count != null"
-                  class="text-(--ui-text-muted) tabular-nums ms-(--s-px)"
+                  class="text-(--ui-text-muted) ms-(--s-px)"
               >{{ (_item as any).count }}</span>
               <UIcon
                   v-if="(_item as any).checked"

@@ -287,7 +287,7 @@ const colorItems = computed<DropdownMenuItem[]>(() => colors.map(c => ({
             <p class="px-(--s-px) py-1 text-sm text-(--ui-text-muted)">{{ columns.size }} di 4 visibili</p>
           </template>
           <template #column-trailing="{item}">
-            <span class="text-(--ui-text-muted) tabular-nums">{{ (item as any).count }}</span>
+            <span class="text-(--ui-text-muted)">{{ (item as any).count }}</span>
           </template>
         </SDropdownMenu>
       </ShowcaseStage>

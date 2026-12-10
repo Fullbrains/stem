@@ -33,6 +33,7 @@ import SSelectSheet from './SSelectSheet.vue'
  * focus, and the keyboard, only with `:search-input="{autofocus: true}"`:
  * a short list is chosen with a tap, and the keyboard would cover half of
  * it. `create-item` adds its row there too.
+ * `virtualize` holds in the sheet too: only the rows in sight are drawn.
  * `:sheet="false"` keeps the menu on a phone too.
  */
 defineOptions({inheritAttrs: false})
@@ -118,6 +119,7 @@ const searchTerm = computed(() => (attrs.searchTerm ?? attrs['search-term']) as 
       :search-placeholder="searchProps.placeholder"
       :search-term="searchTerm"
       :autofocus="searchProps.autofocus === true"
+      :virtualize="(attrs.virtualize as any)"
       @update:model-value="sheet.onSheetValue"
       @update:open="sheet.onSheetOpen"
       @update:search-term="call(attrs['onUpdate:searchTerm'], $event)"

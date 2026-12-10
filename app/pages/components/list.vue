@@ -311,7 +311,7 @@ function toggle(set: Set<string>, key: string) {
       <ShowcaseStage body-class="p-8">
         <div class="w-full min-w-0 [--s-gutter:1.5rem] px-6">
           <SBand class="flex flex-col gap-0.5 py-4">
-            <span class="text-2xl font-semibold tabular-nums">588,00 €</span>
+            <span class="text-2xl font-semibold">588,00 €</span>
             <span class="text-sm text-(--ui-text-muted)">Prossimo addebito il 24 gennaio 2027</span>
           </SBand>
         </div>

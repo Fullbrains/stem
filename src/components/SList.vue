@@ -282,7 +282,7 @@ const pillClass = computed(() => [
             <SBadge
                 size="xs"
                 space-y="2xs"
-                color="neutral"
+                color="secondary"
                 variant="subtle"
                 v-bind="head.count"
                 :label="String(count)"

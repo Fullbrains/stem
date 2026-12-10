@@ -297,7 +297,7 @@ const tags: Tag[] = ['SSelect', 'SSelectMenu', 'SInputMenu']
         <UFormField label="Stato">
           <SSelect v-model="single" :size="state.size" :items="items" description="La label del campo fa da titolo" class="w-52">
             <template #item-trailing="{item}">
-              <span class="text-(--ui-text-muted) tabular-nums">{{ (item as any).value.length }}</span>
+              <span class="text-(--ui-text-muted)">{{ (item as any).value.length }}</span>
             </template>
           </SSelect>
         </UFormField>

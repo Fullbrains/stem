@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, useSlots, useTemplateRef, watch} from 'vue'
+import {computed, nextTick, onBeforeUnmount, ref, useSlots, useTemplateRef, watch} from 'vue'
 import {useFilter, useLocale} from '@nuxt/ui/composables'
 import {compare, get} from '@nuxt/ui/utils'
 import {useAppConfig} from '#imports'
@@ -24,6 +24,13 @@ import {modalButtonGap} from '../theme/modal-button'
  * every opening. `autofocus` gives it the focus, and the phone's keyboard,
  * once the sheet is in place. `create-item` adds the row that creates what
  * was typed (`create`).
+ *
+ * `virtualize` (as the menu's, `true` or `{estimateSize, overscan}`): only
+ * the rows in sight are drawn — a list of thousands opened and narrowed at
+ * every letter in a second, drawn whole. The rows then stand in one band,
+ * without headings or separators, each exactly `estimateSize` tall (48 by
+ * default): one line, cut where it ends; it implies the fixed height a
+ * search gives the sheet, search or not.
  *
  * The menu's slots fill the rows: `item`, `item-leading`, `item-label`,
  * `item-description`, `item-trailing`, `content-top`, `content-bottom`,
@@ -66,6 +73,8 @@ const props = withDefaults(defineProps<{
   locale?: 'selectMenu' | 'inputMenu'
   /** Closing, the focus goes back to the field (true); false where that would open it again. */
   returnFocus?: boolean
+  /** Only the rows in sight are drawn: see above. */
+  virtualize?: boolean | {estimateSize?: number, overscan?: number}
 }>(), {
   open: false,
   title: undefined,
@@ -87,6 +96,7 @@ const props = withDefaults(defineProps<{
   selectedIcon: undefined,
   locale: 'selectMenu',
   returnFocus: true,
+  virtualize: false,
 })
 
 const emit = defineEmits<{
@@ -164,6 +174,51 @@ const bands = computed<Band[]>(() => groups.value.flatMap((group) => {
   })
   return out
 }))
+
+/**
+ * `virtualize`: every row of every band in one list, and the slice of it in
+ * sight — from where the list stands in what scrolls, at `estimateSize`
+ * each, with `overscan` more on both sides. Back to the top at every search.
+ */
+const virtual = computed(() => {
+  if (!props.virtualize) return undefined
+  const given = props.virtualize === true ? {} : props.virtualize
+  return {size: given.estimateSize ?? 48, overscan: given.overscan ?? 8}
+})
+const flatRows = computed(() => bands.value.flatMap(band => band.rows))
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const listEl = useTemplateRef<HTMLElement>('listEl')
+const scrollTop = ref(0)
+const viewHeight = ref(0)
+function measure() {
+  if (!scroller.value) return
+  scrollTop.value = scroller.value.scrollTop - (listEl.value?.offsetTop ?? 0)
+  viewHeight.value = scroller.value.clientHeight
+}
+const sized = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+watch(scroller, (el, was) => {
+  if (was) sized?.unobserve(was)
+  if (el) {
+    sized?.observe(el)
+    measure()
+  }
+})
+onBeforeUnmount(() => sized?.disconnect())
+watch(term, () => {
+  if (!scroller.value) return
+  scroller.value.scrollTop = 0
+  nextTick(measure)
+})
+const slice = computed(() => {
+  const v = virtual.value
+  const rows = flatRows.value
+  if (!v) return {rows: [], before: 0, after: 0}
+  // Before the sheet has a height, a screenful as a phone's.
+  const height = viewHeight.value || 800
+  const start = Math.max(0, Math.floor(scrollTop.value / v.size) - v.overscan)
+  const end = Math.min(rows.length, Math.ceil((scrollTop.value + height) / v.size) + v.overscan)
+  return {rows: rows.slice(start, end), before: start * v.size, after: (rows.length - end) * v.size}
+})
 
 const slots = useSlots()
 /** With a description the row's icons stand on its label's line. */
@@ -270,7 +325,7 @@ const sheetContent = computed(() => ({
 
 // With a search the sheet is as tall as it gets and the list scrolls under
 // the bar; without, it is as tall as its rows.
-const modalUi = computed(() => props.search
+const modalUi = computed(() => props.search || props.virtualize
     ? {content: 'h-[85svh]', body: 'flex min-h-0 flex-1 flex-col overflow-hidden p-0 sm:p-0'}
     : {body: 'p-0 sm:p-0 pb-4 sm:pb-4'})
 
@@ -312,9 +367,11 @@ const headed = computed(() => !!props.title || props.search)
       </div>
 
       <div
+          ref="scroller"
           :style="sheetScale"
-          class="s-sheet-rows flex flex-col gap-3"
-          :class="[search && 'min-h-0 flex-1 overflow-y-auto pb-4', !headed && 'pt-13']"
+          class="s-sheet-rows relative flex flex-col gap-3"
+          :class="[(search || virtual) && 'min-h-0 flex-1 overflow-y-auto pb-4', !headed && 'pt-13']"
+          @scroll.passive="virtual && measure()"
       >
         <slot name="content-top"/>
 
@@ -326,8 +383,46 @@ const headed = computed(() => !!props.title || props.search)
           </button>
         </div>
 
+        <!-- `virtualize`: one band, the rows in sight between two spacers as
+             tall as the rows they stand for. -->
         <div
-            v-if="bands.length"
+            v-if="virtual && flatRows.length"
+            ref="listEl"
+            role="listbox"
+            :aria-multiselectable="multiple"
+            :aria-label="title"
+            :class="bandClass"
+            :style="{paddingTop: `${slice.before}px`, paddingBottom: `${slice.after}px`}"
+        >
+          <button
+              v-for="{item, i} in slice.rows"
+              :key="`${valueOf(item)}-${i}`"
+              data-sheet-row
+              type="button"
+              role="option"
+              :aria-selected="selected(item)"
+              :disabled="isObject(item) && item.disabled"
+              :class="[rowClass, 'items-center overflow-hidden', isObject(item) && item.class as any]"
+              :style="{height: `${virtual.size}px`, minHeight: 0}"
+              @click="choose(item)"
+          >
+            <slot name="item" :item="item" :index="i" :ui="sheetUi">
+              <slot name="item-leading" :item="item" :index="i" :ui="sheetUi">
+                <UIcon v-if="isObject(item) && item.icon" :name="item.icon" class="size-5 shrink-0"/>
+                <UAvatar v-else-if="isObject(item) && item.avatar" v-bind="item.avatar" size="xs"/>
+                <UChip v-else-if="isObject(item) && item.chip" inset standalone v-bind="(item.chip as any)" size="md"/>
+              </slot>
+              <span class="min-w-0 flex-1 truncate">
+                <slot name="item-label" :item="item" :index="i">{{ labelOf(item) }}</slot>
+              </span>
+              <slot name="item-trailing" :item="item" :index="i" :ui="sheetUi"/>
+              <UIcon v-if="selected(item)" :name="checkIcon" class="size-5 shrink-0"/>
+            </slot>
+          </button>
+        </div>
+
+        <div
+            v-else-if="bands.length"
             role="listbox"
             :aria-multiselectable="multiple"
             :aria-label="title"

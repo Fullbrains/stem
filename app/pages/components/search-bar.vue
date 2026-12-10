@@ -108,7 +108,7 @@ const resizeWidth = useShowcaseState<number>('search-bar-width', () => 720)
     >
       <div class="flex items-center gap-3 text-[12px] text-gray-500">
         <input v-model.number="resizeWidth" type="range" min="240" max="960" step="10" class="w-72 accent-gray-900">
-        <span class="font-mono tabular-nums">{{ resizeWidth }}px</span>
+        <span class="font-mono">{{ resizeWidth }}px</span>
       </div>
       <ShowcaseStage body-class="p-8">
         <template #default="{mode}">
