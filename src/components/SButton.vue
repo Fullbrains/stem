@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, useSlots} from 'vue'
+import {computed, useAttrs, useSlots} from 'vue'
 import {stemLabelShift, stemScaleClasses, stemScaleStyle, type StemScaleProps, stemScaleDefaults} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
 import {useConfirmModal} from '../composables/useConfirmModal'
@@ -74,12 +74,27 @@ const slotLabelClass = computed(() => [
   (props.caret || props.trailingIcon) ? stemLabelShift.iconEnd : stemLabelShift.aloneEnd,
 ].join(' '))
 
+// The caller's `ui` (an attribute: UButton's own) added to Stem's, slot by
+// slot, not in its place: a `ui.label` of the caller's dropped the label's
+// optical trim beside the icon.
+defineOptions({inheritAttrs: false})
+
+const attrs = useAttrs()
+/** Every other attribute, passed on as it came (class and style merged). */
+const forwarded = computed(() => {
+  const {ui: _ui, ...rest} = attrs
+  return rest
+})
+
 const resolvedUi = computed(() => {
   const ui: Record<string, string> = {}
   // 1:1: the vertical padding on every side, so width = height.
   if (props.square) ui.base = 'aspect-square justify-center p-(--s-py)! mx-0!'
   if (props.caret) ui.trailingIcon = 'ml-auto'
   if (labelShift.value) ui.label = stemLabelShift.iconStart
+  for (const [slot, value] of Object.entries((attrs.ui ?? {}) as Record<string, string>)) {
+    ui[slot] = ui[slot] ? `${ui[slot]} ${value}` : value
+  }
   return Object.keys(ui).length ? ui : undefined
 })
 
@@ -121,6 +136,7 @@ function handleClick(e: MouseEvent) {
       :class="scaleClasses"
       :style="resolvedStyle"
       :disabled="loading || $attrs.disabled as boolean"
+      v-bind="forwarded"
       @click="handleClick"
   >
     <template #leading>

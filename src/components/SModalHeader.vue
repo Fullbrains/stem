@@ -132,7 +132,7 @@ const slots = defineSlots<{
       </div>
       <div
           v-if="description || slots.description"
-          class="text-(length:--s-modal-description) text-muted block whitespace-normal sm:whitespace-pre-line"
+          class="mt-[0.25em] text-(length:--s-modal-description) text-muted block whitespace-normal sm:whitespace-pre-line"
       >
         <slot name="description"><span v-html="descriptionHtml"/></slot>
       </div>
