@@ -65,5 +65,17 @@ const pillPadding = computed(() => scale.value.spaceX == null && scale.value.spa
       :optical-label="scale.opticalLabel"
       :optical-pill="scale.opticalPill"
       :style="pillPadding"
-  />
+  >
+    <!-- The caller's slots go on to the SButton as they came: a badge
+         before the caret (#trailing), a label of its own (#default). -->
+    <template
+        v-for="(_, name) in $slots"
+        #[name]="slotProps"
+    >
+      <slot
+          :name="name"
+          v-bind="slotProps ?? {}"
+      />
+    </template>
+  </SButton>
 </template>

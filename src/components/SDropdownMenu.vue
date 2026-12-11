@@ -248,6 +248,8 @@ const keeps = (item: DropdownMenuItem) =>
  (a suffix, a switch) and they name none of their own. */
 const TRAIL = 's-menu-trail'
 // Under the label of the item before: past its icon and the gap.
+/** A checkbox's trailing room: its tick and the gap before it. */
+const CHECK_ROOM = 'min-w-[calc(var(--s-icon-size)+var(--s-gap))]'
 const indentClass = 'ps-[calc(var(--s-px)+var(--s-icon-size)+var(--s-gap))]'
 
 /**
@@ -277,6 +279,9 @@ const shape = (item: Nested, i = 0, group: Nested[] = []): Nested => {
   if (classes.some(Boolean)) out.class = classes.filter(Boolean)
   if ((isSwitch(item) || item.suffix) && !item.slot) out.slot = TRAIL
   if (isSwitch(item)) out.ui = {...item.ui, itemTrailingIcon: 'hidden'}
+  // A checkbox keeps its tick's room, ticked or not — the tick and the gap
+  // before it — so the menu is as wide whatever is chosen.
+  else if (item.type === 'checkbox') out.ui = {...item.ui, itemTrailing: [CHECK_ROOM, item.ui?.itemTrailing].filter(Boolean).join(' ')}
   if (keeps(item) && !item.readonly) {
     out.onSelect = (event: Event) => {
       event.preventDefault()
