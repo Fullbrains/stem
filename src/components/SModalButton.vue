@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed} from 'vue'
+import {computed, useAttrs} from 'vue'
 import {stemSizeSpace, type StemSizeValue, type StemSpaceValue} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
 
@@ -45,6 +45,19 @@ const scale = useStemScale(props, {size: 'sm', spaceY: '-1'})
 // outright: left undefined, the SButton would put its own '-1' back.
 const spaceY = computed(() => scale.value.spaceY ?? scale.value.space ?? stemSizeSpace(scale.value.size ?? 'sm'))
 
+// Its ground nearly opaque, on its blur: soft's iron-400 at 20% vanished
+// over a picture (a news' band under the header). Iron-200 at 85% reads
+// the same as soft over grey and white, and holds over a picture. Dark
+// keeps soft's own. Only for the soft colours (primary, neutral,
+// secondary): a red "Remove" keeps its own.
+const attrs = useAttrs()
+const glass = computed(() => {
+  const color = attrs.color as string | undefined
+  return !color || ['primary', 'neutral', 'secondary'].includes(color)
+    ? 'bg-iron-200/85! hover:bg-iron-200! active:bg-iron-200/85! dark:bg-iron-400/20! dark:hover:bg-iron-400/30! dark:active:bg-iron-400/20!'
+    : undefined
+})
+
 // Padding-x in proportion to the height, unless a space-x was set.
 const pillPadding = computed(() => scale.value.spaceX == null && scale.value.space == null
   ? {'--s-px': 'calc(var(--s-py) + (var(--s-icon-size) + 2 * var(--s-py)) / 7)'}
@@ -65,6 +78,7 @@ const pillPadding = computed(() => scale.value.spaceX == null && scale.value.spa
       :optical-label="scale.opticalLabel"
       :optical-pill="scale.opticalPill"
       :style="pillPadding"
+      :class="glass"
   >
     <!-- The caller's slots go on to the SButton as they came: a badge
          before the caret (#trailing), a label of its own (#default). -->
