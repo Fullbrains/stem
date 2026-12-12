@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {stemScaleClasses, type StemScaleProps, type StemSize, type StemSizeValue, stemScaleDefaults} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {stemIconPx, useStemIcon} from '../composables/useStemIcon'
 import {computed, inject, ref, useSlots} from 'vue'
-import {useAppConfig} from '#imports'
 import {SEARCH_BAR_PANEL} from '../composables/searchBarContext'
 import {searchTintOf, type SearchTintColor} from '../theme/search-tint'
 
@@ -78,10 +78,6 @@ const props = withDefaults(defineProps<StemScaleProps & {
   arrow: undefined,
 })
 
-// The reset's X: the app's close icon.
-const appConfig = useAppConfig()
-const closeIcon = computed(() => appConfig.ui?.icons?.close ?? 'i-ph-x')
-
 // The scale props, inherited from a parent when not given (sm and a pill
 // by default), forwarded to the chip and the menu.
 // space-x a step below the size's, as the chip's (sm: 6px): the reset reads
@@ -91,6 +87,9 @@ const scale = useStemScale(props, {size: 'sm', rounded: true, spaceX: '-1'})
 const rootScale = computed(() => [`s-size-${scale.value.size}`, ...stemScaleClasses(scale.value)])
 // The menu is a plain Stem menu: the chip's scale, not its pill.
 const menuScale = computed(() => ({...scale.value, rounded: false, spaceX: props.spaceX}))
+// The reset's X: the app's close icon drawn for the caret's size
+// (`stem.icons.close`), else `ui.icons.close`; full size, as the caret.
+const closeIcon = useStemIcon('close', () => stemIconPx(scale.value))
 
 const emit = defineEmits<{
   'update:modelValue': [value: Set<string>]
@@ -437,11 +436,12 @@ const items = computed(() => {
            evenly: half the chip's right padding, half the reset's left; the
            reset's right is a full space-x plus the pill's spill. -->
       <div
+          data-slot="reset"
           class="shrink-0 overflow-hidden flex transition-all duration-150"
-          :class="showReset ? 'w-[calc(var(--s-icon-size)*0.75+1.5*var(--s-px)+var(--s-pill-x,0px))]' : 'w-0'"
+          :class="showReset ? 'w-[calc(var(--s-icon-size)+1.5*var(--s-px)+var(--s-pill-x,0px))]' : 'w-0'"
       >
         <button
-            class="grow w-[calc(var(--s-icon-size)*0.75+1.5*var(--s-px)+var(--s-pill-x,0px))] flex items-center justify-center ps-[calc(var(--s-px)/2)] pe-[calc(var(--s-px)+var(--s-pill-x,0px))] bg-iron-400/20 cursor-pointer hover:bg-iron-400/30 transition duration-150"
+            class="grow w-[calc(var(--s-icon-size)+1.5*var(--s-px)+var(--s-pill-x,0px))] flex items-center justify-center ps-[calc(var(--s-px)/2)] pe-[calc(var(--s-px)+var(--s-pill-x,0px))] bg-iron-400/20 cursor-pointer hover:bg-iron-400/30 transition duration-150"
             :class="tint?.rest"
             :tabindex="showReset ? 0 : -1"
             :aria-label="resetLabel"
@@ -449,7 +449,7 @@ const items = computed(() => {
         >
           <UIcon
               :name="closeIcon"
-              class="size-[calc(var(--s-icon-size)*0.75)] shrink-0"
+              class="size-(--s-icon-size) shrink-0"
           />
         </button>
       </div>

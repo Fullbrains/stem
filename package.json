@@ -1,6 +1,6 @@
 {
   "name": "@fullbrains/stem",
-  "version": "2.9.7",
+  "version": "2.9.8",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
