@@ -14,6 +14,7 @@ import badge from './badge'
 import alert from './alert'
 import toast from './toast'
 import popover from './popover'
+import tooltip from './tooltip'
 import _switch from './switch'
 import avatar from './avatar'
 import checkbox from './checkbox'
@@ -68,5 +69,6 @@ export const stem = {
   alert,
   toast,
   popover,
+  tooltip,
   switch: _switch,
 }
