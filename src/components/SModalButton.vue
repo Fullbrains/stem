@@ -3,6 +3,7 @@ import {computed} from 'vue'
 import type {ButtonProps} from '@nuxt/ui'
 import {stemSizeSpace, type StemSizeValue, type StemSpaceValue} from '../theme/scale'
 import {useStemScale} from '../composables/useStemScale'
+import {injectModalButtonLook} from '../composables/useModalButtonLook'
 
 /**
  * A button of a modal's header: SButton, soft and rounded — the pill the
@@ -22,7 +23,8 @@ import {useStemScale} from '../composables/useStemScale'
  * size's own ('-1' is the default).
  * The default `size` is sm. Icon only, pass `aria-label`.
  *
- * `variant` and `color` are its own, soft and primary by default. Every
+ * `variant` and `color` are its own, soft and primary by default, or what
+ * a component above gives (provideModalButtonLook). Every
  * other SButton prop and event passes through (`translucent`, `disabled`, `to`,
  * `loading`…).
  */
@@ -34,8 +36,8 @@ const props = withDefaults(defineProps<{
   spaceX?: StemSpaceValue
   spaceY?: StemSpaceValue
 }>(), {
-  variant: 'soft',
-  color: 'primary',
+  variant: undefined,
+  color: undefined,
   size: undefined,
   space: undefined,
   spaceX: undefined,
@@ -51,6 +53,11 @@ const scale = useStemScale(props, {size: 'sm', spaceY: '-1'})
 // outright: left undefined, the SButton would put its own '-1' back.
 const spaceY = computed(() => scale.value.spaceY ?? scale.value.space ?? stemSizeSpace(scale.value.size ?? 'sm'))
 
+// Its own variant and colour, else the place's, else soft and primary.
+const look = injectModalButtonLook()
+const variant = computed(() => props.variant ?? look?.value?.variant ?? 'soft')
+const color = computed(() => props.color ?? look?.value?.color ?? 'primary')
+
 // Padding-x in proportion to the height, unless a space-x was set.
 const pillPadding = computed(() => scale.value.spaceX == null && scale.value.space == null
   ? {'--s-px': 'calc(var(--s-py) + (var(--s-icon-size) + 2 * var(--s-py)) / 7)'}
@@ -59,8 +66,8 @@ const pillPadding = computed(() => scale.value.spaceX == null && scale.value.spa
 
 <template>
   <SButton
-      :variant="props.variant"
-      :color="props.color"
+      :variant="variant"
+      :color="color"
       rounded
       :size="scale.size"
       :space="scale.space"
