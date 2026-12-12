@@ -23,7 +23,7 @@ import {useStemScale} from '../composables/useStemScale'
  * The default `size` is sm. Icon only, pass `aria-label`.
  *
  * `variant` and `color` are its own, soft and primary by default. Every
- * other SButton prop and event passes through (`disabled`, `to`,
+ * other SButton prop and event passes through (`translucent`, `disabled`, `to`,
  * `loading`…).
  */
 const props = withDefaults(defineProps<{

@@ -28,6 +28,12 @@ const props = withDefaults(defineProps<StemScaleProps & {
    */
   square?: boolean
   loading?: boolean
+  /**
+   * A blur behind it where its ground lets what is behind show through:
+   * the translucent variants (soft, subtle). On by default; an opaque
+   * ground (solid) or none (ghost, outline, link) never takes it.
+   */
+  translucent?: boolean
   destructive?: boolean
   confirmTitle?: string
   confirmMessage?: string
@@ -37,7 +43,7 @@ const props = withDefaults(defineProps<StemScaleProps & {
   confirmMatch?: string
   confirmPlaceholder?: string
   onConfirm?: () => Promise<void> | void
-}>(), stemScaleDefaults)
+}>(), {...stemScaleDefaults, translucent: true})
 
 
 const emit = defineEmits<{
@@ -51,7 +57,12 @@ const resolvedColor = computed(() => props.destructive ? 'error' : undefined)
 const scale = useStemScale(props, {spaceY: '-1'})
 // The caret: the app's own at this icon size (`stem.icons`), else `ui.icons`.
 const caretIcon = useStemIcon('chevronDown', () => stemIconPx(scale.value))
-const scaleClasses = computed(() => stemScaleClasses(scale.value))
+const attrs = useAttrs()
+
+// The translucent variants: a ground at a fraction of its colour.
+const TRANSLUCENT = ['soft', 'subtle']
+const blur = computed(() => props.translucent && TRANSLUCENT.includes((attrs.variant as string | undefined) ?? 'solid'))
+const scaleClasses = computed(() => [stemScaleClasses(scale.value), blur.value && 'backdrop-blur-md'])
 const resolvedStyle = computed(() => stemScaleStyle(scale.value))
 
 const slots = useSlots()
@@ -79,7 +90,6 @@ const slotLabelClass = computed(() => [
 // optical trim beside the icon.
 defineOptions({inheritAttrs: false})
 
-const attrs = useAttrs()
 /** Every other attribute, passed on as it came (class and style merged). */
 const forwarded = computed(() => {
   const {ui: _ui, ...rest} = attrs
