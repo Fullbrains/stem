@@ -326,11 +326,12 @@ const items = computed(() => {
          (no negative margin: it would overlap the reset and be clipped on
          the left), and neither does the root: filters stand a set gap apart
          in a search bar. The pill's extra padding stays inside, on the
-         chip's left and on the reset's right. -->
+         chip's left and on the reset's right. The focus ring is the
+         pill's: the overflow would clip the chip's or the reset's own. -->
     <div
         ref="rootEl"
         v-bind="$attrs"
-        class="flex items-stretch overflow-hidden s-corner"
+        class="flex items-stretch overflow-hidden s-corner outline-primary/25 outline-offset-2 has-[:focus-visible]:outline-3"
         :class="[rootScale, chipClass]"
     >
       <!-- The menu's items are controls of the same scale as the chip. -->
@@ -358,7 +359,7 @@ const items = computed(() => {
             :selected-values="multiple ? selectedLabels : [singleLabel ?? placeholder]"
             :count="multiple && isAllSelected ? totalOptions : Infinity"
             :threshold="threshold"
-            class="flex-1 min-w-0 rounded-r-none! mx-0!"
+            class="flex-1 min-w-0 rounded-r-none! mx-0! focus-visible:outline-none!"
             :class="showReset ? 'pe-[calc(var(--s-px)/2)]!' : ''"
         >
           <!-- The chip slot replaces label and values together while something is
@@ -441,7 +442,7 @@ const items = computed(() => {
           :class="showReset ? 'w-[calc(var(--s-icon-size)+1.5*var(--s-px)+var(--s-pill-x,0px))]' : 'w-0'"
       >
         <button
-            class="grow w-[calc(var(--s-icon-size)+1.5*var(--s-px)+var(--s-pill-x,0px))] flex items-center justify-center ps-[calc(var(--s-px)/2)] pe-[calc(var(--s-px)+var(--s-pill-x,0px))] bg-iron-400/20 cursor-pointer hover:bg-iron-400/30 transition duration-150"
+            class="grow w-[calc(var(--s-icon-size)+1.5*var(--s-px)+var(--s-pill-x,0px))] flex items-center justify-center ps-[calc(var(--s-px)/2)] pe-[calc(var(--s-px)+var(--s-pill-x,0px))] bg-iron-400/20 cursor-pointer hover:bg-iron-400/30 transition duration-150 focus-visible:outline-none"
             :class="tint?.rest"
             :tabindex="showReset ? 0 : -1"
             :aria-label="resetLabel"
