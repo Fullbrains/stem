@@ -22,7 +22,8 @@ function tabsSize(token: StemSize) {
 export default {
   slots: {
     root: '[--s-inset:2px]',
-    trigger: 's-corner cursor-pointer font-normal',
+    // A control: its text does not select (LAT-870).
+    trigger: 's-corner cursor-pointer font-normal select-none',
     // The optical label trim on the side of an icon or avatar; `alone`
     // without icons. The siblings decide; the more specific selectors win.
     label: 'ms-[calc(var(--s-label-alone-start,0em)*-1)] me-[calc(var(--s-label-alone-end,0em)*-1)] [[data-slot=leadingIcon]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [[data-slot=leadingAvatar]+&]:ms-[calc(var(--s-label-icon-start,0em)*-1)] [&:has(+[data-slot=trailingIcon])]:me-[calc(var(--s-label-icon-end,0em)*-1)]',

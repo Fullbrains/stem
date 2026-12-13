@@ -6,7 +6,8 @@ export default {
   slots: {
     // Its own weight, whatever the text it sits in: a variable font's axis
     // (font-variation-settings) inherits, and a bold row would thicken it.
-    base: 's-corner font-normal [font-variation-settings:normal]',
+    // A tag, not text to copy: no selection (LAT-870).
+    base: 's-corner font-normal [font-variation-settings:normal] select-none',
     // The optical label trim on the side of an icon or avatar; `alone`
     // without icons. The siblings decide; the more specific selectors win.
     // It truncates along the line only, as a button's label: its line is as

@@ -31,7 +31,10 @@ export const menuItemSlots = {
   group: 'p-1',
   // With a description the item's icons stand on its label's line (the
   // line is as tall as the icon), not halfway down the two.
-  item: 'cursor-pointer items-center has-data-[slot=itemDescription]:items-start font-normal s-corner before:hidden data-disabled:opacity-50',
+  item: 'cursor-pointer select-none items-center has-data-[slot=itemDescription]:items-start font-normal s-corner before:hidden data-disabled:opacity-50',
+  // Entries and captions are controls, not content: no selection (LAT-870).
+  label: 'select-none',
+  empty: 'select-none',
   itemLeadingIcon: '',
   // The optical label trim on the side of the leading icon or avatar;
   // `alone` without (written out: Tailwind reads only literals). On the

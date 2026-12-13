@@ -24,7 +24,8 @@ function radioSize(token: StemSize) {
 export default {
   slots: {
     base: 'cursor-pointer',
-    label: 'cursor-pointer',
+    // A click on the label picks; a double click must not select it (LAT-870).
+    label: 'cursor-pointer select-none',
     // The gap less the optical label trim, `alone`: a box is not an icon.
     wrapper: 'ms-[calc(var(--s-gap)-var(--s-label-alone-start,0em))]!',
   },

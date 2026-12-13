@@ -159,7 +159,7 @@ const linkAttrs = computed(() => isLink.value
       :disabled="disabled"
       :indent="indent"
       class="flex gap-(--s-gap) text-(length:--s-text) leading-(--s-line) text-(--ui-text)"
-      :class="list.center ? 'items-center' : 'items-start'"
+      :class="[list.center ? 'items-center' : 'items-start', (props.interactive ?? (interactive || active)) && 'pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]']"
       :style="rowStyle"
       :data-actions="actions"
       :data-swap="meta && hasActions ? '' : undefined"

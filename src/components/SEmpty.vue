@@ -86,7 +86,7 @@ const descriptionSize: Record<Size, string> = {
 
 <template>
   <div
-      class="s-empty gap-(--s-gap) select-none"
+      class="s-empty gap-(--s-gap)"
       :style="scaleStyle"
       :class="[
       scaleClasses,
@@ -97,7 +97,7 @@ const descriptionSize: Record<Size, string> = {
   >
     <SSpinner v-if="loading" :size="resolvedGlyphSize" :stroke="stroke" class="text-(--ui-text-muted) shrink-0"/>
     <UIcon v-else-if="icon !== false" :name="resolvedIcon" :style="glyphStyle"
-           class="text-(--ui-text-muted) shrink-0"/>
+           class="text-(--ui-text-muted) shrink-0 select-none"/>
     <div v-if="description || $slots.description" class="flex flex-col gap-1"
          :class="orientation === 'vertical' ? 'items-center max-w-sm' : ''">
       <div v-if="label || $slots.default" class="text-(length:--s-text) font-semibold text-(--ui-text)">
