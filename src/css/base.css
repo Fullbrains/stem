@@ -36,6 +36,9 @@
     --s-duration-hover: 150ms;
     --s-duration-fast: 200ms;
     --s-duration-base: 300ms;
+    /* Buttons on their own step, the hover one by default: 0ms turns the
+       buttons' hover off and leaves every other transition as it is. */
+    --s-button-duration: var(--s-duration-hover);
     /* A bare `transition` / `transition-colors` with no duration follows the
        hover step too, so the switch above reaches them. */
     --default-transition-duration: var(--s-duration-hover);
