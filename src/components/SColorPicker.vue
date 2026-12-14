@@ -152,7 +152,7 @@ const popoverContentStyle = computed(() => {
       <span
           :style="{backgroundColor: hasError || !modelValue ? 'transparent' : modelValue}"
           :class="[
-            'rounded-full shrink-0 outline -outline-offset-1 transition-colors duration-200',
+            'rounded-full shrink-0 outline -outline-offset-1 transition-colors duration-(--s-duration-hover)',
             'size-(--s-icon-size)',
             disabled ? 'cursor-not-allowed' : 'cursor-pointer',
             hasError ? 'outline-rose-500' : !modelValue ? 'outline-dashed outline-black/20 dark:outline-white/20' : 'outline-black/10 dark:outline-white/15',
@@ -176,7 +176,7 @@ const popoverContentStyle = computed(() => {
         <button
             v-if="canReset && !disabled"
             type="button"
-            class="flex items-center cursor-pointer hover:text-(--ui-text) transition-colors duration-200"
+            class="flex items-center cursor-pointer hover:text-(--ui-text) transition-colors duration-(--s-duration-hover)"
             :class="iconColor"
             @mousedown.prevent.stop
             @click.stop="resetToDefault"
@@ -187,7 +187,7 @@ const popoverContentStyle = computed(() => {
         <button
             type="button"
             :disabled="disabled"
-            class="flex items-center transition-colors duration-200"
+            class="flex items-center transition-colors duration-(--s-duration-hover)"
             :class="disabled ? 'cursor-not-allowed opacity-75' : ['cursor-pointer hover:text-(--ui-text)', iconColor]"
             @mousedown.prevent
             @click.stop="!disabled && (open = !open)"

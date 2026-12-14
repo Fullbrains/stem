@@ -273,7 +273,7 @@ const pillClass = computed(() => [
         <UIcon
             v-if="collapsible"
             :name="caretIcon"
-            class="me-[calc(var(--s-list-header-gap,var(--s-gap))-var(--s-gap)*0.75)] size-(--s-icon-size) shrink-0 text-(--ui-text-muted) transition-transform duration-200 motion-reduce:transition-none"
+            class="me-[calc(var(--s-list-header-gap,var(--s-gap))-var(--s-gap)*0.75)] size-(--s-icon-size) shrink-0 text-(--ui-text-muted) transition-transform duration-(--s-duration-fast) motion-reduce:transition-none"
             :class="!open && '-rotate-90'"
         />
         <span class="min-w-0 truncate"><slot name="label">{{ label }}</slot></span>

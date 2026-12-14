@@ -95,5 +95,5 @@
     mask-size: 100% 100%, var(--s-mask-gutter, 1rem) 100%;
     mask-position: 0 0, right 0 top 0;
     mask-repeat: no-repeat;
-    transition: --s-mask-top 300ms, --s-mask-bottom 300ms;
+    transition: --s-mask-top var(--s-duration-base), --s-mask-bottom var(--s-duration-base);
 }

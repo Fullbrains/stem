@@ -22,7 +22,7 @@ export const inputIconColors: Record<InputColor, string> = {
 // Radius from the Stem scale (the container carries an s-size-* class). The
 // border is a 1px inset ring; focus darkens it and adds a halo outside. Both
 // are box-shadows: they never resize it.
-const common = 's-corner transition duration-200'
+const common = 's-corner transition duration-(--s-duration-fast)'
 
 export const inputContainerClasses: Record<InputColor, Record<InputVariant, ContainerClasses>> = {
   primary: {

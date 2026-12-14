@@ -83,7 +83,7 @@ defineExpose({push, back, reset})
 
 const params = computed(() => ({name: name.value, path: path.value, depth: depth.value, push, back, reset}))
 
-const sliding = 'transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none'
+const sliding = 'transition-transform duration-(--s-duration-base) ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none'
 
 // The stage holds the leaving view's height, goes to the entering one's,
 // then lets go.
@@ -108,7 +108,7 @@ function freeHeight() {
   <div
       ref="stage"
       tabindex="-1"
-      class="relative overflow-hidden outline-none transition-[height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+      class="relative overflow-hidden outline-none transition-[height] duration-(--s-duration-base) ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
   >
     <Transition
         :enter-active-class="sliding"

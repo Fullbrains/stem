@@ -85,7 +85,7 @@ const inputFocus = ref(false)
 // neither adds a pixel to the bar. Radius from the scale (s-corner, pill by
 // default).
 const variantClasses = computed(() => {
-  const base = 's-corner transition duration-200'
+  const base = 's-corner transition duration-(--s-duration-fast)'
   const focused = inputFocus.value
   switch (props.variant) {
     case 'soft':
@@ -289,7 +289,7 @@ function clear() {
     <div
         v-if="showFunnel"
         ref="mobileFiltersEl"
-        class="overflow-hidden transition-[height] duration-200 ease-in-out"
+        class="overflow-hidden transition-[height] duration-(--s-duration-fast) ease-in-out"
         :style="{height: `${mobileHeight}px`}"
     >
       <div class="flex flex-wrap gap-1 pt-2 pb-2 border-t pl-0.5 border-(--ui-border) mx-1.5">

@@ -438,7 +438,7 @@ const items = computed(() => {
            reset's right is a full space-x plus the pill's spill. -->
       <div
           data-slot="reset"
-          class="shrink-0 overflow-hidden flex transition-all duration-150"
+          class="shrink-0 overflow-hidden flex transition-all duration-(--s-duration-fast)"
           :class="showReset ? 'w-[calc(var(--s-icon-size)+1.5*var(--s-px)+var(--s-pill-x,0px))]' : 'w-0'"
       >
         <button

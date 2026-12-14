@@ -4,7 +4,7 @@ import {fieldSizes, fieldIconCompounds} from './sizes'
 // on top of the existing ring. Stem draws its focus as an inset ring (see
 // inputFocusRing below), so we suppress Nuxt UI's outline to avoid a double ring.
 // Radius, padding and text come from the Stem scale (sizes.ts).
-export const inputBase = 'placeholder:text-iron-500/80 placeholder:select-none s-corner transition duration-200 outline-none'
+export const inputBase = 'placeholder:text-iron-500/80 placeholder:select-none s-corner transition duration-(--s-duration-fast) outline-none'
 
 // Single-line fields: the browser gives an <input> at least the font's
 // natural line height (~1.2em), taller than the scale's leading at xs. The

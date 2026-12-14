@@ -29,6 +29,16 @@
        that dims the page behind, a handover to the next overlay. */
     --s-sheet-duration: 500ms;
     --s-sheet-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    /* The rest of the motion on one scale. Hover: colours and shadows under
+       the pointer (buttons, rows, links); 0ms turns every hover transition
+       off at once. Fast: small state changes (a caret, a field's focus, a
+       short fade). Base: panels, pushes, widths, scroll fades. */
+    --s-duration-hover: 150ms;
+    --s-duration-fast: 200ms;
+    --s-duration-base: 300ms;
+    /* A bare `transition` / `transition-colors` with no duration follows the
+       hover step too, so the switch above reaches them. */
+    --default-transition-duration: var(--s-duration-hover);
 }
 
 :root:not(.dark) {
@@ -63,7 +73,7 @@
 .s-outline {
     border: 1px solid color-mix(in oklch, var(--color-iron-500) 30%, transparent);
     border-radius: 6px;
-    transition: border-color 200ms, box-shadow 200ms;
+    transition: border-color var(--s-duration-fast), box-shadow var(--s-duration-fast);
 }
 
 @supports (corner-shape: squircle) {
@@ -78,7 +88,7 @@
 }
 
 .s-outline-hover {
-    transition: border-color 200ms, box-shadow 200ms;
+    transition: border-color var(--s-duration-fast), box-shadow var(--s-duration-fast);
 }
 
 .s-outline-focus,

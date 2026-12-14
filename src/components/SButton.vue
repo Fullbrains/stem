@@ -153,7 +153,7 @@ function handleClick(e: MouseEvent) {
       <slot v-if="$slots.leading" name="leading"/>
       <span
           v-else
-          class="inline-flex overflow-hidden transition-all duration-300 ease-out"
+          class="inline-flex overflow-hidden transition-all duration-(--s-duration-base) ease-out"
           :class="[
             loading || icon ? 'max-w-(--s-icon-size) opacity-100' : 'max-w-0 opacity-0 -mr-(--s-gap)',
           ]"
