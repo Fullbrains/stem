@@ -23,8 +23,9 @@ import {injectModalButtonLook} from '../composables/useModalButtonLook'
  * size's own ('-1' is the default).
  * The default `size` is sm. Icon only, pass `aria-label`.
  *
- * `variant` and `color` are its own, soft and primary by default, or what
- * a component above gives (provideModalButtonLook). Every
+ * `variant`, `color` and `translucent` are its own, soft, primary and
+ * translucent by default, or what a component above gives
+ * (provideModalButtonLook). Every
  * other SButton prop and event passes through (`translucent`, `disabled`, `to`,
  * `loading`…).
  */
@@ -57,6 +58,9 @@ const spaceY = computed(() => scale.value.spaceY ?? scale.value.space ?? stemSiz
 const look = injectModalButtonLook()
 const variant = computed(() => props.variant ?? look?.value?.variant ?? 'soft')
 const color = computed(() => props.color ?? look?.value?.color ?? 'primary')
+// The place's blur, if it says one: the caller's `translucent`, an attribute
+// falling through to the SButton, still wins.
+const translucent = computed(() => look?.value?.translucent)
 
 // Padding-x in proportion to the height, unless a space-x was set.
 const pillPadding = computed(() => scale.value.spaceX == null && scale.value.space == null
@@ -68,6 +72,7 @@ const pillPadding = computed(() => scale.value.spaceX == null && scale.value.spa
   <SButton
       :variant="variant"
       :color="color"
+      :translucent="translucent"
       rounded
       :size="scale.size"
       :space="scale.space"
