@@ -2,15 +2,14 @@
    OverlayScrollbars): thin, the accented border for its thumb, following
    light and dark; thicker under the pointer, so it is easy to grab.
 
-   Its scroller isolates: the bar's own z-index (OverlayScrollbars gives it a
-   very high one, so it stays over sticky content and SScrollArea's painted
-   fades) counts only inside it, never over an overlay outside. */
-
-[data-overlayscrollbars-viewport] {
-    isolation: isolate;
-}
+   Over what scrolls with it: SScrollArea's painted fades (z-index 1) and
+   the like. Under an overlay (a modal, a menu: z-index 50 and up), which
+   it would otherwise show through when the pointer passes. The scroller
+   does not isolate: an isolated <main> would hold every layer inside it
+   under the ones beside it. */
 
 .os-scrollbar.s-scrollbar {
+    z-index: 10;
     --os-size: 10px;
     --os-padding-perpendicular: 2px;
     --os-padding-axis: 2px;
