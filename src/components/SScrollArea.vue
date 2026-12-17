@@ -6,6 +6,7 @@ export default {
 
 <script setup lang="ts">
 import {ref, computed, onMounted, onUnmounted, watch, nextTick, useAttrs} from 'vue'
+import {vSScrollbar} from '../directives/scrollbar'
 
 const props = withDefaults(defineProps<{
   fade?: boolean
@@ -18,7 +19,14 @@ const props = withDefaults(defineProps<{
    * shows through, a gradient, an image, a translucent surface.
    */
   fadeMode?: 'color' | 'mask'
+  /**
+   * The scrollbar drawn over the content (v-s-scrollbar), so the content
+   * keeps its width with or without a bar, on every system. `false` leaves
+   * the system's own.
+   */
+  overlayScrollbar?: boolean
 }>(), {
+  overlayScrollbar: true,
   fade: true,
   fadeSize: '1.5rem',
   fadeMode: 'color',
@@ -46,8 +54,8 @@ const masked = computed(() => props.fade && props.fadeMode === 'mask')
 const painted = computed(() => props.fade && props.fadeMode === 'color')
 
 /** The mask's edges, and the scrollbar it leaves out: a classic scrollbar
-    measured, an overlay one (0 wide in layout, drawn over the content)
-    given room of its own. */
+    measured, an overlay one (0 wide in layout, drawn over the content: the
+    system's, or Stem's own) given room of its own. */
 const maskStyle = computed(() => masked.value
   ? {
       '--s-mask-top': showTop.value ? props.fadeSize : '0px',
@@ -123,6 +131,7 @@ watch(() => scrollRef.value, async () => {
 <template>
   <UScrollArea
       ref="scrollRef"
+      v-s-scrollbar="overlayScrollbar"
       v-bind="attrs"
       :class="masked && 's-scroll-mask'"
       :style="{

@@ -1,5 +1,6 @@
-import {defineNuxtModule, addComponentsDir, addImportsDir, addTemplate, createResolver, installModule} from '@nuxt/kit'
+import {defineNuxtModule, addComponentsDir, addImportsDir, addPlugin, addTemplate, createResolver, installModule} from '@nuxt/kit'
 import {defu} from 'defu'
+import {createRequire} from 'node:module'
 import {stemAppConfig} from './stem-config'
 import type {StemStandaloneOptions} from './standalone'
 
@@ -20,6 +21,16 @@ export interface StemModuleOptions {
    * Default: `true`.
    */
   fonts?: boolean
+
+  /**
+   * Every scroller gets Stem's scrollbar drawn over its content (see
+   * v-s-scrollbar), not only SScrollArea and the elements with the
+   * directive: the elements with an `overflow-auto/scroll` class, Nuxt UI's
+   * components' too, as they are mounted. On touch screens nothing changes.
+   *
+   * Default: `false`.
+   */
+  overlayScrollbars?: boolean
 }
 
 export default defineNuxtModule<StemModuleOptions>({
@@ -30,6 +41,7 @@ export default defineNuxtModule<StemModuleOptions>({
   defaults: {
     iconsDir: 'assets/icons',
     fonts: true,
+    overlayScrollbars: false,
   },
   async setup(options, nuxt) {
     const {resolve} = createResolver(import.meta.url)
@@ -66,6 +78,13 @@ export default defineNuxtModule<StemModuleOptions>({
 
     addImportsDir(resolve('./composables'))
 
+    // v-s-scrollbar: the scrollbar drawn over the content (SScrollArea's too).
+    addPlugin(resolve('./runtime/scrollbar'))
+    nuxt.options.runtimeConfig.public.stem = defu(
+      nuxt.options.runtimeConfig.public.stem as Record<string, unknown> | undefined,
+      {overlayScrollbars: options.overlayScrollbars},
+    )
+
     // Allow Vite to serve Stem's source files (needed for linked/local installs)
     const stemRoot = resolve('./')
     nuxt.hook('vite:extendConfig', (config) => {
@@ -80,6 +99,8 @@ export default defineNuxtModule<StemModuleOptions>({
     // The Vimana font lives in a separate file loaded only when `fonts` is enabled,
     // so projects with a custom font can opt out via `stem: { fonts: false }`.
     nuxt.options.css.unshift(resolve('./css/base.css'))
+    nuxt.options.css.unshift(resolve('./css/scrollbar.css'))
+    nuxt.options.css.unshift(createRequire(import.meta.url).resolve('overlayscrollbars/overlayscrollbars.css'))
     if (options.fonts !== false) {
       nuxt.options.css.unshift(resolve('./css/fonts.css'))
     }

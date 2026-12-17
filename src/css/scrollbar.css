@@ -1,0 +1,27 @@
+/* s-scrollbar — the scrollbar drawn over the content (v-s-scrollbar,
+   OverlayScrollbars): thin, the accented border for its thumb, following
+   light and dark; thicker under the pointer, so it is easy to grab.
+
+   Its scroller isolates: the bar's own z-index (OverlayScrollbars gives it a
+   very high one, so it stays over sticky content and SScrollArea's painted
+   fades) counts only inside it, never over an overlay outside. */
+
+[data-overlayscrollbars-viewport] {
+    isolation: isolate;
+}
+
+.os-scrollbar.s-scrollbar {
+    --os-size: 10px;
+    --os-padding-perpendicular: 2px;
+    --os-padding-axis: 2px;
+    --os-track-border-radius: 10px;
+    --os-handle-border-radius: 10px;
+    --os-handle-bg: var(--ui-border-accented);
+    --os-handle-bg-hover: var(--ui-text-dimmed);
+    --os-handle-bg-active: var(--ui-text-muted);
+    --os-handle-perpendicular-size: 60%;
+    --os-handle-perpendicular-size-hover: 100%;
+    --os-handle-perpendicular-size-active: 100%;
+    --os-handle-interactive-area-offset: 4px;
+    --os-handle-min-size: 33px;
+}
