@@ -14,6 +14,7 @@ const controls: ShowcaseControl[] = [
   ]},
   {group: 'Apertura', key: 'dismissible', type: 'boolean', default: true},
   {group: 'Apertura', key: 'modal', type: 'boolean'},
+  {group: 'Apertura', key: 'bridge', type: 'boolean'},
 
   {group: 'Posizione', key: 'side', type: 'select', prop: false, options: sides, initial: 'bottom'},
   {group: 'Posizione', key: 'align', type: 'select', prop: false, options: aligns, initial: 'center'},

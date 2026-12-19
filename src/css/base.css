@@ -123,3 +123,35 @@ html[data-s-sheet-handover] [data-slot="content"][role="dialog"][data-state="ope
     animation-delay: var(--s-sheet-duration);
     animation-fill-mode: backwards;
 }
+
+/* SPopover's bridge: the gap between the trigger and a hover popover,
+   covered as part of the panel (its child), so the pointer resting there
+   keeps it open. Invisible; on the side the panel opens from. */
+.s-popover-bridge {
+    position: absolute;
+    pointer-events: auto;
+}
+
+[data-side='bottom'] > .s-popover-bridge {
+    inset-inline: 0;
+    bottom: 100%;
+    height: var(--s-popover-gap);
+}
+
+[data-side='top'] > .s-popover-bridge {
+    inset-inline: 0;
+    top: 100%;
+    height: var(--s-popover-gap);
+}
+
+[data-side='right'] > .s-popover-bridge {
+    inset-block: 0;
+    right: 100%;
+    width: var(--s-popover-gap);
+}
+
+[data-side='left'] > .s-popover-bridge {
+    inset-block: 0;
+    left: 100%;
+    width: var(--s-popover-gap);
+}
